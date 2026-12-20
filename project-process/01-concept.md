@@ -30,6 +30,5 @@
 ## 3. AI 在设计中的角色（AI as Design Material）
 
 我用 AI 把采访转成文字，拆成词条，再总结规律：在什么条件下，会产生什么结果。
-代码部分：我负责设计 algorithm、交互逻辑和测试传感器的 threshold，再由 AI 编写代码。
 
-## 
+代码部分：我负责设计 algorithm、交互逻辑和测试传感器的 threshold，再由 AI 编写代码。
