@@ -1,33 +1,50 @@
 # 04 · Related Work（相关方案、论文评述与参考资料）
 
-> Example
+---
+
+## 1. 相关作品（Existing Solutions & Precedents）
+
+**[30 Minutes with a Stranger](https://pudding.cool/2025/06/hello-stranger/)**
+
+- 做了什么：把陌生人之间的对话做成可以滚动的数据故事。
+- 关系：参考它怎样在一个人的故事和一群人的规律之间切换。
+- 不同：我希望玩家自己改变条件，不只是往下看。
+
+**[Future You](https://arxiv.org/abs/2405.12514)（MIT）**
+
+- 做了什么：输入自己的情况，和 AI 生成的“未来的自己”聊天。
+- 关系：同样是帮人想象还没到来的人生阶段。
+- 不同：我的内容来自真实的人，不由 AI 生成。
+
+**[1001 Nights](https://arxiv.org/abs/2308.12915)**
+
+- 做了什么：玩家用文字引导 AI 讲故事。
+- 关系：参考 AI 怎样成为玩法的一部分。
+- 不同：自由生成容易编出没发生过的事，所以我不让 AI 编造经历。
 
 ---
 
-## 1. 现有的相关产品与交互案例（Existing Solutions & Precedents）
+## 2. 论文（Papers & Relevance Notes）
 
-1. **TextFX（Google Lab Sessions × Lupe Fiasco，2023）**
-   - **链接**：https://textfx.withgoogle.com/
-   - **它做了什么**：把大语言模型拆成 10 个功能极其单一、如同效果器踏板般的创意文字小工具（如“寻找两个无关事物的共同点”），彻底抛弃了自由聊天框。
-   - **与本项目的关系与差异**：让我们直观看到**“把通用 LLM 封装成单一职责的微观认知算子”**有多大的交互魅力——我们的 `Tension Chip`（专门找两张卡片间隐含假设的算子）正是借鉴了这种克制的设计哲学。
+**[Close but Not Too Close](https://nrl.northumbria.ac.uk/id/eprint/51111/1/3549487.pdf)（Iacovides 等，2022）**
+
+- 结果：32 名学生，一半扮演自己，一半扮演一个叫 Alex 的角色。达到深层反思的，Alex 组有 6 人，自己组有 3 人。人数少，没有统计检验。
+- 关系：玩家也许应该经历“她”的故事，而不是直接扮演自己。早期版本的进度条让人只想拉满，所以我倾向于不放总分。
+
+**[中国女性的生育观念](https://pmc.ncbi.nlm.nih.gov/articles/PMC10799277/)（Yang 等，2024）**
+
+- 结果：分析了豆瓣上 2,634 条关于生育的帖子，负面占 39.90%，正面占 19.86%。负面帖最短，平均点赞却最多。
+- 关系：支持我的出发点，网上的内容偏情绪，负面的更容易得到点赞。
+
+**[手机操作方式与沉浸感](https://doi.org/10.1145/2556288.2557345)（Cairns 等，2014）**
+
+- 结果：赛车游戏里，倾斜手机比点屏幕更沉浸；跳跃游戏里，两者没有显著差别。
+- 关系：动作要和内容对得上才有用。所以摇手机要像真的在哄孩子，不能只是加一个动作。
 
 ---
 
-## 2. 已阅读的核心学术论文及关联评语（Reviewed Papers & Relevance Notes）
+## 3. 技术资料（Other Documents & Resources）
 
-以下是我们在构思与迭代过程中精读的 5 篇人机交互（ACM CHI / UIST）论文，每篇均附带它与 MarginMap 的直接关联：
-
-### [1] Sensecape: Enabling Multilevel Exploration and Sensemaking with Large Language Models
-- **作者与出处**：Sangho Suh, Bryan Min, Srishti Palani, Haijun Xia · *ACM UIST 2023*
-- **原文链接**：https://doi.org/10.1145/3586183.3606756
-- **与本项目的关系评语**：这篇论文指出了线性聊天界面在复杂信息理解（Sensemaking）中会导致上下文迷失，并提出用“画布空间 + 多层级语义缩放（Semantic Zoom）”来组织 LLM 内容。我们直接借鉴了它的**语义缩放思路**：MarginMap 上的卡片平时只显示 20 字核心主张以保持画布清爽，点击展开时才呈现原文证据锚点与批注细节。=
-
----
-
-## 3. 其他参考技术文档与测试语料（Other Documents & Resources）
-
-除学术论文与竞品外，我们在原型开发阶段还整理并参考了以下工程文档与测试素材：
-
-- **React Flow 官方文档（Custom Nodes & Custom Edges）**
-  - https://reactflow.dev/learn
-  - 用于实现右侧画布的自由拖拽卡片节点，以及在两条卡片连线正中央挂载可点击展开的自定义 `TensionChipEdge` 组件。
+- Three.js：3D 房间
+- PWA 和手机动作传感器：在手机上打开、摇手机
+- Web Push：宝宝来电的通知
