@@ -1,0 +1,924 @@
+{
+  "title": "凌晨 2:40",
+  "subtitle": "一个关于「要不要生孩子」的互动片段。这里的每一个夜晚，都来自真实女性的讲述。它不告诉你该怎么感受。",
+  "conditions": [
+    {
+      "id": "night",
+      "q": "夜里，孩子醒了以后",
+      "options": [
+        {
+          "id": "alone",
+          "label": "只有她起来",
+          "src": [
+            "陈-1"
+          ]
+        },
+        {
+          "id": "partner",
+          "label": "她和伴侣轮流起来",
+          "src": [
+            "唐-1"
+          ]
+        },
+        {
+          "id": "aunt",
+          "label": "她起来，阿姨坐在旁边陪着",
+          "src": [
+            "林-1"
+          ]
+        },
+        {
+          "id": "nanny",
+          "label": "孩子跟育儿嫂睡在另一个房间",
+          "src": [
+            "苏-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day",
+      "q": "天亮以后，家里",
+      "options": [
+        {
+          "id": "quiet",
+          "label": "人少，很安静",
+          "src": [
+            "许-2"
+          ]
+        },
+        {
+          "id": "busy",
+          "label": "人很多，电视开着，亲戚常来",
+          "src": [
+            "夏-2"
+          ]
+        }
+      ]
+    }
+  ],
+  "judgeOptions": [
+    "可以接受",
+    "说不清",
+    "不能接受"
+  ],
+  "baby": [
+    {
+      "id": "asleep",
+      "text": "孩子吃完，很快又睡着了。"
+    },
+    {
+      "id": "burp",
+      "text": "孩子打了一个嗝。"
+    },
+    {
+      "id": "spit",
+      "text": "孩子吐了一点奶在她袖子上。"
+    },
+    {
+      "id": "crying",
+      "before": "孩子吃完还是一直在哭。",
+      "text": "孩子吃完还是一直在哭，抱着哄了很久才停。"
+    },
+    {
+      "id": "grip",
+      "text": "孩子从襁褓里伸出手，攥住了她的一根手指。"
+    }
+  ],
+  "rhythm": {
+    "alone": {
+      "wakes": [
+        [
+          2.0,
+          3.0
+        ],
+        [
+          4.0,
+          5.2
+        ]
+      ],
+      "who": [
+        "她",
+        "她"
+      ]
+    },
+    "partner": {
+      "wakes": [
+        [
+          1.5,
+          3.0
+        ],
+        [
+          3.5,
+          5.0
+        ]
+      ],
+      "who": [
+        "alt",
+        "alt"
+      ]
+    },
+    "aunt": {
+      "wakes": [
+        [
+          2.0,
+          2.8
+        ],
+        [
+          4.0,
+          5.0
+        ],
+        [
+          7.0,
+          8.0
+        ]
+      ],
+      "who": [
+        "她",
+        "她",
+        "她"
+      ]
+    },
+    "nanny": {
+      "wakes": [],
+      "who": []
+    }
+  },
+  "steps": [
+    {
+      "type": "conditions"
+    },
+    {
+      "type": "title",
+      "text": "第 1 晚",
+      "time": "0:00",
+      "sky": "night"
+    },
+    {
+      "type": "text",
+      "time": "2:40",
+      "sky": "night",
+      "src": [
+        "林-1",
+        "陈-1"
+      ],
+      "lines": {
+        "night=nanny": "凌晨 2:40。另一个房间里，孩子醒了。",
+        "default": "凌晨 2:40。孩子醒了。"
+      },
+      "scene": {
+        "night=nanny": {
+          "baby": "none",
+          "pose": "lie"
+        },
+        "default": {
+          "baby": "crib",
+          "pose": "lie"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "time": "2:42",
+      "lines": {
+        "night=alone": "她起来。家里其他人都睡着。她去厨房冲奶粉。",
+        "night=partner": "她起来。他也醒了，翻了个身。这一次轮到她。",
+        "night=aunt": "她坐起来喂奶。阿姨也起来了，坐在床边的椅子上。",
+        "night=nanny": "育儿嫂抱起孩子，用冰箱里的奶喂。那是她白天用吸奶器泵出来的。她没有醒。"
+      },
+      "srcBy": {
+        "night=alone": [
+          "陈-1"
+        ],
+        "night=partner": [
+          "唐-1"
+        ],
+        "night=aunt": [
+          "林-1"
+        ],
+        "night=nanny": [
+          "苏-1"
+        ]
+      },
+      "scene": {
+        "night=nanny": {
+          "baby": "none",
+          "pose": "lie"
+        },
+        "default": {
+          "baby": "arms",
+          "pose": "sit"
+        }
+      }
+    },
+    {
+      "type": "lamp",
+      "text": "灯开不开，由你决定。",
+      "scene": {
+        "night=nanny": {
+          "pose": "lie"
+        },
+        "default": {
+          "baby": "arms",
+          "pose": "sit"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "time": "2:50",
+      "src": [
+        "陈-1"
+      ],
+      "lamp": {
+        "off": "房间是暗的。月光从窗户照进来，落在地板上。",
+        "on": "台灯开着，暖黄色的光只照亮床边一小块。"
+      },
+      "scene": {
+        "night=nanny": {
+          "pose": "lie"
+        },
+        "default": {
+          "baby": "arms",
+          "pose": "sit"
+        }
+      }
+    },
+    {
+      "type": "feed",
+      "id": "f1",
+      "when": "night=alone|partner|aunt",
+      "time": "2:46",
+      "text": {
+        "night=alone": "奶冲好了。孩子饿了。",
+        "default": "孩子饿了。"
+      },
+      "button": "喂奶",
+      "doing": "她在喂奶。",
+      "kind": {
+        "night=alone|partner": "bottle",
+        "default": "hold"
+      },
+      "srcBy": {
+        "night=alone": [
+          "陈-1"
+        ],
+        "night=partner": [
+          "唐-1"
+        ],
+        "night=aunt": [
+          "林-1"
+        ]
+      },
+      "scene": {
+        "default": {
+          "baby": "arms",
+          "pose": "sit"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "id": "after-f1",
+      "when": "night=alone|partner|aunt",
+      "lines": {
+        "default": "喂完了。她把孩子放回小床。"
+      },
+      "hint": "现在可以躺下，也可以坐着。",
+      "scene": {
+        "default": {
+          "baby": "crib",
+          "pose": "free"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "time": "4:30",
+      "lines": {
+        "night=alone": "4:30，孩子又醒了。还是她。",
+        "night=partner": "4:30，孩子又醒了。这一次是他起来，用奶瓶喂。她可以接着躺着。",
+        "night=aunt": "4:10，阿姨出去刷奶瓶了。房间里只剩她和孩子。",
+        "night=nanny": "4:30。她还在睡。"
+      },
+      "timeBy": {
+        "night=aunt": "4:10"
+      },
+      "srcBy": {
+        "night=alone": [
+          "陈-2"
+        ],
+        "night=partner": [
+          "唐-1"
+        ],
+        "night=aunt": [
+          "林-2"
+        ],
+        "night=nanny": [
+          "苏-1"
+        ]
+      },
+      "scene": {
+        "night=alone": {
+          "baby": "arms",
+          "pose": "sit"
+        },
+        "night=partner": {
+          "partner": "feeding",
+          "baby": "none",
+          "pose": "free",
+          "poseDefault": "lie"
+        },
+        "night=aunt": {
+          "aunt": "away",
+          "door": "ajar",
+          "baby": "arms",
+          "pose": "sit"
+        },
+        "night=nanny": {
+          "baby": "none",
+          "pose": "lie"
+        }
+      }
+    },
+    {
+      "type": "feed",
+      "id": "f1b",
+      "when": "night=alone|aunt",
+      "time": "4:32",
+      "text": {
+        "night=aunt": "她一个人喂。",
+        "default": "又饿了。"
+      },
+      "button": "喂奶",
+      "doing": "她在喂奶。",
+      "kind": {
+        "night=alone": "bottle",
+        "default": "hold"
+      },
+      "scene": {
+        "default": {
+          "baby": "arms",
+          "pose": "sit"
+        }
+      },
+      "srcBy": {
+        "night=alone": [
+          "陈-2"
+        ],
+        "night=aunt": [
+          "林-2"
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "id": "after-f1b",
+      "when": "night=alone|aunt",
+      "lines": {
+        "default": "喂完了。她把孩子放回小床。"
+      },
+      "hint": "现在可以躺下，也可以坐着。",
+      "scene": {
+        "default": {
+          "baby": "crib",
+          "pose": "free"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "time": "7:30",
+      "sky": "dawn",
+      "lines": {
+        "night=alone": "7:30，天亮了。这一晚，她醒了两次。",
+        "night=partner": "7:30，天亮了。这一晚，她起来一次，他起来一次。",
+        "night=aunt": "7:30，孩子又饿了。天亮了。这一晚，她醒了三次。",
+        "night=nanny": "7:00，她醒来。这一晚，她睡了一个整觉。"
+      },
+      "timeBy": {
+        "night=nanny": "7:00"
+      },
+      "srcBy": {
+        "night=alone": [
+          "陈-1"
+        ],
+        "night=partner": [
+          "唐-1"
+        ],
+        "night=aunt": [
+          "林-1"
+        ],
+        "night=nanny": [
+          "苏-1"
+        ]
+      },
+      "scene": {
+        "night=aunt": {
+          "aunt": "here",
+          "door": "closed",
+          "baby": "arms",
+          "pose": "sit"
+        },
+        "night=partner": {
+          "partner": "asleep",
+          "baby": "crib",
+          "pose": "free"
+        },
+        "night=nanny": {
+          "baby": "none",
+          "pose": "free",
+          "poseDefault": "sit"
+        },
+        "default": {
+          "baby": "crib",
+          "pose": "free"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "time": "9:00",
+      "sky": "day",
+      "lines": {
+        "day=busy": "天亮以后，家里来了人。",
+        "day=quiet": "天亮以后，家里很安静。"
+      },
+      "srcBy": {
+        "day=busy": [
+          "夏-2"
+        ],
+        "day=quiet": [
+          "许-2"
+        ]
+      },
+      "voices": {
+        "day=busy": {
+          "hint": "点画面里的门，听听门外。",
+          "items": [
+            {
+              "kind": "narr",
+              "text": "客厅的电视开着，从早上起就没关过。",
+              "src": "夏-2"
+            },
+            {
+              "kind": "narr",
+              "text": "亲戚带着他们家的孩子来了。客厅里有大人在说话，那个孩子在跑来跑去。",
+              "src": "夏-2"
+            },
+            {
+              "kind": "narr",
+              "text": "有人走到门口，隔着门喊她：",
+              "src": "许-1"
+            },
+            {
+              "kind": "speech",
+              "text": "多吃点啊！你还要喂孩子，要有营养！",
+              "src": "许-1",
+              "note": "原话是家里人当面对她说的，这里改成了隔着门喊。"
+            }
+          ]
+        }
+      },
+      "scene": {
+        "default": {
+          "pose": "free"
+        }
+      }
+    },
+    {
+      "type": "judge",
+      "id": "n1",
+      "night": 1,
+      "q": "如果这是你的一个夜晚，这是你能接受的样子吗？"
+    },
+    {
+      "type": "title",
+      "text": "第 2 到 13 晚",
+      "time": "2:00",
+      "sky": "night",
+      "scene": {
+        "night=partner": {
+          "baby": "crib",
+          "pose": "free",
+          "partner": "asleep"
+        },
+        "night=aunt": {
+          "baby": "crib",
+          "pose": "free",
+          "aunt": "here",
+          "door": "closed"
+        },
+        "night=nanny": {
+          "baby": "none",
+          "pose": "free"
+        },
+        "default": {
+          "baby": "crib",
+          "pose": "free"
+        }
+      }
+    },
+    {
+      "type": "note",
+      "text": "接下来的十二个晚上。每一行是一晚。"
+    },
+    {
+      "type": "montage",
+      "from": 2,
+      "to": 13,
+      "srcBy": {
+        "night=alone": [
+          "陈-1"
+        ],
+        "night=partner": [
+          "唐-1"
+        ],
+        "night=aunt": [
+          "林-1"
+        ],
+        "night=nanny": [
+          "苏-1"
+        ]
+      }
+    },
+    {
+      "type": "title",
+      "text": "第 14 晚",
+      "time": "2:35",
+      "sky": "night",
+      "scene": {
+        "night=partner": {
+          "baby": "crib",
+          "pose": "free",
+          "partner": "asleep"
+        },
+        "night=aunt": {
+          "baby": "crib",
+          "pose": "free",
+          "aunt": "here",
+          "door": "closed"
+        },
+        "night=nanny": {
+          "baby": "none",
+          "pose": "free"
+        },
+        "default": {
+          "baby": "crib",
+          "pose": "free"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "time": "2:35",
+      "lines": {
+        "night=alone": "两个星期了。她刚睡着，又醒了。这两个星期，她还没有睡过一个整觉。",
+        "night=partner": "两个星期了。还是一晚醒好几次，她和他轮流起来喂奶、换尿布。孩子的外婆也来帮忙了。",
+        "night=aunt": "两个星期了。还是两个小时一次。阿姨还是坐在旁边。",
+        "night=nanny": "两个星期了。她每晚都能睡完整的一觉。"
+      },
+      "srcBy": {
+        "night=alone": [
+          "陈-2"
+        ],
+        "night=partner": [
+          "唐-1"
+        ],
+        "night=aunt": [
+          "林-1"
+        ],
+        "night=nanny": [
+          "苏-1"
+        ]
+      },
+      "scene": {
+        "night=nanny": {
+          "baby": "none",
+          "pose": "lie"
+        },
+        "default": {
+          "baby": "arms",
+          "pose": "sit"
+        }
+      }
+    },
+    {
+      "type": "feed",
+      "id": "f14",
+      "when": "night=alone|partner|aunt",
+      "time": "2:40",
+      "text": {
+        "default": "又该喂了。"
+      },
+      "button": "喂奶",
+      "doing": "她在喂奶。",
+      "kind": {
+        "night=alone|partner": "bottle",
+        "default": "hold"
+      },
+      "srcBy": {
+        "night=alone": [
+          "陈-1"
+        ],
+        "night=partner": [
+          "唐-1"
+        ],
+        "night=aunt": [
+          "林-1"
+        ]
+      },
+      "scene": {
+        "default": {
+          "baby": "arms",
+          "pose": "sit"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "time": "2:50",
+      "src": [
+        "陈-1"
+      ],
+      "when": "night=alone|partner|aunt",
+      "lamp": {
+        "off": "灯还是关着。月光照在同一块地板上。",
+        "on": "台灯还是开着，照着床边同一小块地方。"
+      },
+      "scene": {
+        "default": {
+          "baby": "arms",
+          "pose": "sit"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "time": "3:20",
+      "src": [
+        "夏-1"
+      ],
+      "when": "night=alone|partner|aunt",
+      "lines": {
+        "default": "喂完，她躺下。脑子却醒着，很难再睡着。"
+      },
+      "scene": {
+        "default": {
+          "baby": "crib",
+          "pose": "free",
+          "poseDefault": "lie"
+        }
+      },
+      "hint": "现在可以躺着，也可以坐起来。"
+    },
+    {
+      "type": "text",
+      "time": "10:00",
+      "sky": "day",
+      "lines": {
+        "day=busy": "白天，她抱着孩子回到房间，关上了门。",
+        "day=quiet": "白天，家里人少，很安静。"
+      },
+      "srcBy": {
+        "day=busy": [
+          "夏-2"
+        ],
+        "day=quiet": [
+          "许-2"
+        ]
+      },
+      "voices": {
+        "day=busy": {
+          "hint": "点画面里的门，听听门外。",
+          "items": [
+            {
+              "kind": "narr",
+              "text": "客厅里有人在打麻将，洗牌的声音哗啦哗啦的。",
+              "design": true
+            },
+            {
+              "kind": "narr",
+              "text": "门关着，声音还是从门缝里进来。",
+              "src": "夏-2"
+            },
+            {
+              "kind": "speech",
+              "text": "胡了！",
+              "design": true
+            }
+          ]
+        }
+      },
+      "scene": {
+        "day=busy": {
+          "baby": "arms",
+          "pose": "sit"
+        },
+        "default": {
+          "pose": "free"
+        }
+      }
+    },
+    {
+      "type": "judge",
+      "id": "n14",
+      "night": 14,
+      "q": "第 14 晚。这还是你能接受的样子吗？"
+    },
+    {
+      "type": "title",
+      "text": "第 15 到 59 晚",
+      "time": "2:00",
+      "sky": "night",
+      "scene": {
+        "night=partner": {
+          "baby": "crib",
+          "pose": "free",
+          "partner": "asleep"
+        },
+        "night=aunt": {
+          "baby": "crib",
+          "pose": "free",
+          "aunt": "here",
+          "door": "closed"
+        },
+        "night=nanny": {
+          "baby": "none",
+          "pose": "free"
+        },
+        "default": {
+          "baby": "crib",
+          "pose": "free"
+        }
+      }
+    },
+    {
+      "type": "note",
+      "text": "每一行是一晚，每个点是她被叫醒的时间。"
+    },
+    {
+      "type": "dots",
+      "from": 15,
+      "to": 59,
+      "srcBy": {
+        "night=alone": [
+          "陈-1"
+        ],
+        "night=partner": [
+          "唐-1"
+        ],
+        "night=aunt": [
+          "林-1"
+        ],
+        "night=nanny": [
+          "苏-1"
+        ]
+      }
+    },
+    {
+      "type": "note",
+      "small": true,
+      "text": "这些时间是按受访者讲到的规律排出来的，不是某一晚的真实记录。"
+    },
+    {
+      "type": "title",
+      "text": "第 60 晚",
+      "time": "2:30",
+      "sky": "night",
+      "scene": {
+        "night=partner": {
+          "baby": "crib",
+          "pose": "free",
+          "partner": "asleep"
+        },
+        "night=aunt": {
+          "baby": "crib",
+          "pose": "free",
+          "aunt": "here",
+          "door": "closed"
+        },
+        "night=nanny": {
+          "baby": "none",
+          "pose": "free"
+        },
+        "default": {
+          "baby": "crib",
+          "pose": "free"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "time": "2:30",
+      "src": [
+        "林-3"
+      ],
+      "when": "night=aunt",
+      "lines": {
+        "default": "两个月过去了。阿姨开始把喂奶的次数慢慢调少。夜里那几顿，一顿一顿地少了。"
+      }
+    },
+    {
+      "type": "gap",
+      "when": "night=alone|partner|nanny",
+      "text": "我们采访的人里，还没有人讲到第六十个晚上是什么样。这一晚先空着。"
+    },
+    {
+      "type": "judge",
+      "id": "n60",
+      "night": 60,
+      "q": {
+        "night=aunt": "第 60 晚。这是你能接受的样子吗？",
+        "default": "如果第 60 晚还和第 14 晚一样，你能接受吗？"
+      }
+    },
+    {
+      "type": "reveal",
+      "title": "这些夜晚来自真实的人",
+      "intro": "上面的每一句话，都来自一位女性的讲述。名字是化名。你已经做了判断，现在可以看看她们当时是怎么感受的。",
+      "near": {
+        "night=alone": [
+          "陈-1",
+          "陈-2"
+        ],
+        "night=partner": [
+          "唐-1"
+        ],
+        "night=aunt": [
+          "林-1",
+          "林-2",
+          "林-3"
+        ],
+        "night=nanny": [
+          "苏-1"
+        ],
+        "day=busy": [
+          "夏-2",
+          "许-1"
+        ],
+        "day=quiet": [
+          "许-2"
+        ]
+      },
+      "vignettes": {
+        "林-1": "生完头一两个月，两个小时喂一次。夜里两点多一次，四五点一次，早上七八点又一次。住家阿姨坐在旁边陪她。",
+        "林-2": "凌晨四点多，阿姨出去刷奶瓶，房间里只剩她抱着孩子。",
+        "林-3": "过了两三个月，阿姨把孩子调到一天五顿，再慢慢断了奶。",
+        "苏-1": "她白天用吸奶器把奶泵好，夜里孩子跟育儿嫂睡。第二天她要上班。对她来说，半夜喂奶这一幕没有发生。",
+        "夏-1": "夜里喂奶主要是她，哄睡是伴侣。刚睡着被叫醒，喂完躺下，脑子却清醒了。",
+        "夏-2": "她和公婆住在一起。白天电视从早开到晚，周末亲戚带着孩子来。她抱着孩子回房间关上门，声音还是透进来。",
+        "许-1": "家里有四位老人和一位阿姨。她常常半夜起来喂奶，白天大家劝她多吃点，因为她还要喂孩子。",
+        "许-2": "生第二个孩子的时候，她选了完全不同的方式：家里人少，清净。",
+        "陈-1": "2012 年冬天。凌晨两三点，她起来冲奶粉。夜里基本都是她一个人。",
+        "陈-2": "刚睡着又醒。那段时间，她没有睡过一个整觉。",
+        "唐-1": "在澳洲。夜里要起很多次，她和伴侣轮流喂奶、换尿布，孩子的外婆也飞来帮忙。"
+      }
+    },
+    {
+      "type": "review",
+      "title": "你的三次判断",
+      "closing": "这只是一个片段：只有一个场景，只有「生了以后」这一条路，只有六位受访者。不生的那条路，还在采访中。"
+    }
+  ],
+  "sceneBase": {
+    "night=alone": {
+      "baby": "arms",
+      "partner": "none",
+      "aunt": "none",
+      "door": "closed",
+      "pose": "free"
+    },
+    "night=partner": {
+      "baby": "arms",
+      "partner": "asleep",
+      "aunt": "none",
+      "door": "closed",
+      "pose": "free"
+    },
+    "night=aunt": {
+      "baby": "arms",
+      "partner": "none",
+      "aunt": "here",
+      "door": "closed",
+      "pose": "free"
+    },
+    "night=nanny": {
+      "baby": "none",
+      "partner": "none",
+      "aunt": "none",
+      "door": "closed",
+      "pose": "free"
+    }
+  },
+  "talk": {
+    "note": "这句对白是设计的，不来自采访。",
+    "partner": {
+      "asleep": "……嗯？这么快又到我了吗？",
+      "feeding": "你睡你的，这次我来。"
+    },
+    "aunt": {
+      "here": "累了吧？喂完给我，我来拍嗝，你躺一会儿。"
+    }
+  }
+}
