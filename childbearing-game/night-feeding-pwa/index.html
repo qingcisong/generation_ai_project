@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="凌晨 2:40">
+<meta name="theme-color" content="#17141d">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>凌晨两点四十</title>
+<meta name="claude:search" content="一个往下滚动的互动叙事片段，讲一位新妈妈半夜起来喂奶的夜晚。玩家先设定她的处境，再一晚一晚地往下看，在第 1、14、60 晚判断这是不是自己能接受的生活，最后看到真实受访者当时的感受。画面是一间可以转头环顾的 3D 夜间卧室，怀里抱着宝宝，可以开关台灯、喂奶、点门听门外的声音。类似 The Pudding 的滚动叙事和文字冒险游戏。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:dark;--bg:#17141d;--panel:#1f1b27;--line:#332d3d;--ink:#ece7ef;--mute:#a59db0;--lamp:#f2b48f;--moon:#dde3ee;--serif:"Noto Serif SC","Songti SC",serif;--sans:"Noto Sans SC","PingFang SC",system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);height:100%;overflow:hidden;overscroll-behavior:none}
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+/* 页面本身不动，只有这一层滚动，所以没有橡皮筋效果 */
+#scroll{position:fixed;inset:0;overflow-x:clip;overflow-y:auto;overscroll-behavior:none;outline:none}
+button,.view{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{font:16px/1.6 var(--sans);overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);max-width:1400px;margin:0 auto}
+.stage{position:sticky;top:0;height:100vh;height:100dvh;padding:calc(20px + var(--st)) 0 calc(20px + var(--sb)) max(16px,2vw)}
+.view{position:relative;width:100%;height:100%;border-radius:18px;overflow:hidden;background:#07060a}
+.view canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.view canvas:active{cursor:grabbing}
+.view canvas:focus-visible{outline:2px solid var(--lamp);outline-offset:-2px}
+.vbar{position:absolute;left:14px;right:14px;bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}
+.vbar>*{pointer-events:auto}
+.vhint{font-size:13px;color:var(--mute);background:rgba(15,13,19,.6);padding:6px 10px;border-radius:10px}
+.lampbtn{white-space:nowrap;display:none;align-items:center;gap:10px;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:rgba(30,26,38,.85);color:var(--ink)}
+.lampbtn.show{display:flex}
+.vbtns{display:flex;gap:8px}
+.lampbtn i{width:10px;height:10px;border-radius:50%;background:#4a4255}
+.lampbtn[aria-pressed=true] i{background:var(--lamp);box-shadow:0 0 12px var(--lamp)}
+.bubbles{position:absolute;inset:0;pointer-events:none}
+.bub{position:absolute;max-width:min(260px,60%);transform:translate(-50%,-100%);background:#f6efe9;color:#241c22;border-radius:14px;padding:10px 12px;font:15px/1.5 var(--serif);box-shadow:0 6px 20px rgba(0,0,0,.35);transition:opacity .8s}
+.bub::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#f6efe9}
+.bub small{display:block;font:12px var(--sans);color:#7a6b73;margin-top:2px}
+.edge{position:absolute;top:50%;display:none;align-items:center;gap:6px;transform:translateY(-50%);background:rgba(30,26,38,.9);border:1px solid var(--lamp);color:var(--ink);border-radius:22px;min-height:44px;padding:0 14px;font-size:14px}
+.edge.show{display:flex}.edge.left{left:12px}.edge.right{right:12px}
+.edge svg{width:20px;height:20px;stroke:var(--lamp);fill:none;stroke-width:2;stroke-linecap:round}
+.edge.right svg{transform:scaleX(-1)}
+@media (prefers-reduced-motion:no-preference){.edge.show{animation:nudge 1.6s ease-in-out infinite}}
+@keyframes nudge{50%{opacity:.6}}
+.topbtns{position:fixed;top:calc(12px + var(--st));right:16px;z-index:5;display:flex;gap:8px}
+.restart{min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:rgba(30,26,38,.9);color:var(--mute);font-size:14px}
+.restart:hover{color:var(--ink)}
+.story{padding:18vh max(16px,4vw) calc(30vh + var(--sb)) max(16px,2.5vw)}
+.soothe{position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.soothe[hidden],.soothing .vbar,.soothing .edge{display:none}
+.soothe p{margin:0;background:rgba(15,13,19,.78);padding:10px 16px;border-radius:14px;font:17px/1.4 var(--serif);text-align:center}
+.soothe button{min-height:48px;padding:0 28px;border-radius:24px;border:0;background:var(--lamp);color:#1d1619;font-weight:500}
+.soothe button[hidden]{display:none}
+.install{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--sb));z-index:9;display:flex;align-items:center;gap:8px;background:#2c2330;border:1px solid var(--lamp);border-radius:14px;padding:8px 8px 8px 14px;font-size:14px;line-height:1.45}
+.install[hidden]{display:none}
+.install span{flex:1}
+.install button{width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:22px}
+</style>
+
+<div class="topbtns"><button class="restart" id="trysoothe" type="button">试试哄宝宝</button><button class="restart" id="restart" type="button">重新开始</button></div>
+<div class="install" id="install" hidden><span>请用 Safari 打开，点击底部分享 -&gt; 添加到主屏幕</span><button type="button" aria-label="关掉提示">×</button></div>
+<div id="scroll" tabindex="-1">
+<div class="wrap">
+  <div class="stage">
+    <div class="view" id="view">
+      <canvas id="c3d" tabindex="0" aria-label="3D 卧室，第一人称坐在床上。拖动画面或用方向键转头，点台灯开关灯，点门听门外的声音。"></canvas>
+      <div class="bubbles" id="bubbles" aria-live="polite"></div>
+      <button class="edge" id="edge" type="button"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><span>那边有声音</span></button>
+      <div class="vbar"><span class="vhint" id="vhint">拖动画面可以转头 · 点台灯开关灯</span><span class="vbtns"><button class="lampbtn" id="posebtn" type="button">躺下</button><button class="lampbtn" id="lampbtn" type="button" aria-pressed="false"><i></i><span id="lamplabel">开灯</span></button></span></div>
+      <div class="soothe" id="soothe" hidden><p id="soothemsg" role="status"></p><button type="button" id="pat" hidden>轻拍</button></div>
+    </div>
+  </div>
+
+<style>
+.hero h1{font:600 clamp(40px,6vw,52px)/1.05 var(--serif);margin:0 0 18px;letter-spacing:.01em}
+.hero p{color:var(--mute);font-size:17px;max-width:30em;margin:0 0 10vh}
+.step{max-width:32em;margin:0 0 34vh;transition:opacity .6s ease}
+.step.small{margin-bottom:10vh}
+.line{font:400 clamp(19px,1.9vw,22px)/1.75 var(--serif);margin:0}
+.line .t{transition:opacity .5s ease}
+.ntitle{font:600 clamp(30px,4vw,40px)/1.1 var(--serif);margin:0;color:var(--moon)}
+.note{color:var(--mute);margin:0}
+.note.small{font-size:13px}
+details.src{margin-top:10px;font-size:13px;color:var(--mute)}
+details.src summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;min-height:32px;gap:6px}
+details.src summary::-webkit-details-marker{display:none}
+details.src summary::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mute)}
+details.src p{margin:4px 0 0;padding:10px 12px;border-left:2px solid var(--line);font-size:14px;line-height:1.6}
+</style>
+
+  <main class="story" id="story" aria-live="polite">
+    <div class="hero">
+      <h1 id="title">凌晨 2:40</h1>
+      <p id="subtitle">正在载入……</p>
+    </div>
+  </main>
+</div>
+</div>
+
+<style>
+.cond h2,.judge h2,.reveal h2,.review h2{font:600 24px/1.3 var(--serif);margin:0 0 14px}
+.cond .grp{margin:0 0 26px}
+.cond .grp p{margin:0 0 10px;color:var(--mute)}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);text-align:left;line-height:1.4}
+.opt[aria-pressed=true]{border-color:var(--lamp);background:#2c2330;color:#fff}
+.opt:disabled{cursor:default;opacity:.55}.opt[aria-pressed=true]:disabled{opacity:1}
+.go{min-height:48px;padding:0 24px;border-radius:24px;border:0;background:var(--lamp);color:#1d1619;font-weight:500}
+.go:disabled{background:#3a3344;color:var(--mute);cursor:default}
+.judge textarea{width:100%;font:16px/1.5 var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 14px;resize:vertical;min-height:48px}
+.judge label{font-size:13px;color:var(--mute)}
+.lampstep .go{background:#2c2636;color:var(--ink);border:1px solid var(--line)}
+.lampstep .go[aria-pressed=true]{background:var(--lamp);color:#1d1619;border-color:var(--lamp)}
+.heardline{margin-top:14px;color:#d9d2de}
+.doorhint{margin-top:12px;color:var(--lamp)}
+.feed .go[disabled]{background:#3a3344;color:var(--mute)}
+.feed .after{margin-top:14px}
+.gap{border:1px dashed #4a4256;border-radius:14px;padding:18px 20px;color:var(--mute);font:400 18px/1.7 var(--serif)}
+.montage{font:14px/2 ui-monospace,Menlo,monospace;color:var(--mute)}
+.montage div{display:flex;gap:14px;flex-wrap:wrap;border-bottom:1px solid #241f2c}
+.montage b{color:var(--ink);font-weight:400;min-width:4.5em}
+.montage em{font-style:normal;color:#8c84a0}
+.dots{display:grid;gap:3px}
+.dots .r{position:relative;height:7px;border-radius:3px;background:#211c29}
+.dots .r i{position:absolute;top:0;width:7px;height:7px;border-radius:50%;background:var(--moon);transform:translateX(-50%)}
+.dots .ax{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.dots .lab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:6px}
+</style>
+
+<style>
+.reveal .p{padding:18px 0;border-top:1px solid var(--line)}
+.reveal .p h3{font:600 18px/1.4 var(--serif);margin:0 0 6px;color:var(--moon)}
+.reveal .p .f{margin:0 0 10px;font:400 17px/1.75 var(--serif)}
+.reveal .p .s{margin:0 0 8px;padding-left:14px;border-left:2px solid var(--lamp);color:#f1dccf;font-size:16px}
+.reveal h4{font-size:14px;color:var(--mute);font-weight:500;margin:26px 0 4px}
+.rv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.rv div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.rv small{display:block;color:var(--mute);font-size:13px}
+.rv strong{display:block;font:600 19px/1.3 var(--serif);margin-top:4px}
+.rv q{display:block;color:var(--mute);font-size:14px;margin-top:6px;quotes:"「" "」"}
+.past{font-size:14px;color:var(--mute);margin:14px 0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.ghost{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:transparent}
+.closing{color:var(--mute);border-top:1px solid var(--line);padding-top:18px;margin-top:26px}
+#copied{color:var(--lamp);font-size:14px;min-height:1.5em}
+@media(max-width:820px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  .stage{height:calc(52vh + var(--st));height:calc(52dvh + var(--st));z-index:2;background:var(--bg);padding:calc(8px + var(--st)) 8px 10px}
+  .story{padding:8vh 16px calc(30vh + var(--sb))}
+  #scroll{scroll-padding-top:calc(52vh + var(--st));scroll-padding-top:calc(52dvh + var(--st))}
+  .topbtns{top:calc(16px + var(--st))}.restart{padding:0 12px;font-size:13px}
+  .vhint{font-size:12px}
+  .step{margin-bottom:24vh}
+  .rv{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+
+<script src="three.min.js"></script>
+<script src="room.js"></script>
+<script src="soothe.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const story = $('#story'), lampbtn = $('#lampbtn'), bubbles = $('#bubbles'), edge = $('#edge');
+const room = window.createRoom ? createRoom($('#c3d')) : null;
+let S = null, C = {}, state = null;
+
+/* ---------- 摇手机哄宝宝 ---------- */
+const soothe = createSoothe(room, {
+  show(){ $('#soothe').hidden = false; $('#view').classList.add('soothing'); },
+  hide(){ $('#soothe').hidden = true; $('#view').classList.remove('soothing'); },
+  say(t){ const m = $('#soothemsg'); if (m.textContent !== t) m.textContent = t; },
+  patable(on){ $('#pat').hidden = !on; }
+});
+$('#pat').onclick = () => soothe.pat();
+$('#trysoothe').onclick = async () => {
+  if (!state || soothe.active() || feeding) return;
+  await soothe.ask();
+  if (soothe.active() || feeding) return;
+  bubbles.innerHTML = '';
+  room?.set({ baby:'arms', pose:'sit', aunt:'none', partner:'none' });
+  const done = await soothe.start();
+  if (done) setTimeout(() => { if (!soothe.active() && !feeding) applyScene(); }, 2500);
+};
+let feeding = false;
+
+const fresh = old => ({ cond:{}, started:false, lamp:false, lampShown:false, answers:{}, notes:{}, fed:{}, heard:{}, pose:'sit', runs: old ? old.runs : [], seed: Math.floor(Math.random()*1e6) });
+
+/* ---------- conditions: keys like "night=alone|aunt" or "night=alone&day=busy" ---------- */
+const match = key => key !== 'default' && key.split('&').every(p => { const [k, v] = p.split('='); return v.split('|').includes(state.cond[k]); });
+const pick = x => { if (x == null) return null; if (typeof x === 'string' || Array.isArray(x)) return x; for (const k in x) if (match(k)) return x[k]; return x.default ?? null; };
+const shows = step => !step.when || match(step.when);
+
+function rng(n){ let a = (state.seed + n * 9973) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const ageOf = a => /^\d+$/.test(a) ? a + ' 岁' : a;
+const hm = h => { const H = Math.floor(h), M = Math.floor((h - H) * 60); return H + ':' + String(M).padStart(2, '0'); };
+
+/* one night's wake-ups, from the rhythm rules in story.json */
+function wakes(n){
+  const r = S.rhythm[state.cond.night] || { wakes:[], who:[] }, rand = rng(n);
+  return r.wakes.map(([a, b], i) => {
+    const t = a + rand() * (b - a);
+    let who = r.who[i] || '她';
+    if (who === 'alt') who = (i + n) % 2 ? '他' : '她';
+    return { t, who };
+  });
+}
+
+/* source chips: tap to see the fact it came from */
+function srcHTML(ids){
+  if (!ids || !ids.length) return '';
+  return ids.filter(id => C[id]).map(id => {
+    const c = C[id];
+    return `<details class="src"><summary>来自 ${esc(c.name)}</summary><p>${esc(c.name)}，${esc(ageOf(c.age))} · ${esc(c.when)}<br>${esc(c.fact)}</p></details>`;
+  }).join('');
+}
+
+/* ---------- each step type knows how to draw itself ---------- */
+const R = {
+  conditions(){
+    const el = document.createElement('section');
+    el.className = 'step cond';
+    el.innerHTML = '<h2>她的处境，由你来定</h2>' + S.conditions.map(g => `
+      <div class="grp"><p>${esc(g.q)}……</p><div class="opts">${g.options.map(o =>
+        `<button class="opt" type="button" id="c-${esc(g.id)}-${esc(o.id)}" data-g="${esc(g.id)}" data-o="${esc(o.id)}" aria-pressed="${state.cond[g.id] === o.id}" ${state.started ? 'disabled' : ''}>${esc(o.label)}</button>`).join('')}</div></div>`).join('')
+      + (state.started ? '' : `<button class="go" id="start" type="button" ${S.conditions.every(g => state.cond[g.id]) ? '' : 'disabled'}>开始第一晚</button>${window.DeviceMotionEvent?.requestPermission && matchMedia('(pointer:coarse)').matches ? '<p class="note small" style="margin-top:12px">手机会问能不能使用「动作与方向」，请点允许，等下要摇手机哄孩子。</p>' : ''}`);
+    el.addEventListener('click', e => {
+      const b = e.target.closest('.opt');
+      if (b && !state.started){ state.cond[b.dataset.g] = b.dataset.o; build(); return; }
+      if (e.target.id === 'start'){ soothe.ask(); state.started = true; next(el); }
+    });
+    return el;
+  },
+  title(s){ return block(`<h2 class="ntitle">${esc(s.text)}</h2>`, 'small'); },
+  note(s){ return block(`<p class="note ${s.small ? 'small' : ''}">${esc(s.text)}</p>`, 'small'); },
+  text(s, i){
+    let body;
+    if (s.lamp) body = `<p class="line"><span class="t" data-off="${esc(s.lamp.off)}" data-on="${esc(s.lamp.on)}">${esc(state.lamp ? s.lamp.on : s.lamp.off)}</span></p>`;
+    else { const t = pick(s.lines); if (!t) return null; body = `<p class="line">${esc(t)}</p>`; }
+    if (s.hint) body += `<p class="note small doorhint">${esc(s.hint)}</p>`;
+    const v = pick(s.voices);
+    if (v){
+      const n = state.heard[i] || 0;
+      body += srcHTML(pick(s.srcBy) || s.src) + `<p class="note small doorhint">${esc(v.hint)}</p><div class="heard">${v.items.slice(0, n).map(heardHTML).join('')}</div>`;
+      return block(body);
+    }
+    return block(body + srcHTML(pick(s.srcBy) || s.src));
+  },
+  lamp(s){
+    state.lampShown = true;
+    const el = block(`<p class="line">${esc(s.text)}</p><div class="btns"><button class="go lampt" type="button" id="lamp-inline" aria-pressed="${state.lamp}">${state.lamp ? '关灯' : '开灯'}</button></div>`, 'lampstep');
+    el.querySelector('button').onclick = toggleLamp;
+    return el;
+  },
+  feed(s){
+    const done = state.fed[s.id];
+    const r = done ? S.baby.find(x => x.id === done) : null;
+    const el = block(`<p class="line">${esc(pick(s.text))}</p>
+      <div class="btns"><button class="go" type="button" id="feed-${esc(s.id)}" ${done ? 'disabled' : ''}>${esc(s.button)}</button></div>
+      <p class="line after" ${r ? '' : 'hidden'}>${r ? esc(r.text) : ''}</p>
+      ${srcHTML(pick(s.srcBy) || s.src)}<details class="src"><summary>宝宝的反应：随机</summary><p>喂完以后宝宝的反应是随机抽的，不来自某一位受访者。</p></details>`, 'feed');
+    const btn = el.querySelector('button'), after = el.querySelector('.after');
+    btn.onclick = async () => {
+      if (state.fed[s.id] || soothe.active() || feeding) return;
+      soothe.ask(); feeding = true;
+      const mine = state;
+      btn.disabled = true; btn.textContent = s.doing || '……';
+      state.pose = 'sit'; posebtn.classList.remove('show');
+      room?.look('baby');
+      if (room) await room.feed(pick(s.kind) || 'hold', 7000);
+      if (state !== mine || !el.isConnected){ return; }
+      const list = S.baby, pickd = list[Math.floor(rng(500 + s.id.length * 31 + (s.id.charCodeAt(1) || 0))() * list.length)];
+      btn.textContent = '喂完了';
+      room?.react(pickd.id);
+      if (pickd.before){              // 孩子还在哭：先让玩家哄，哄好了再往下
+        after.textContent = pickd.before; after.hidden = false;
+        after.scrollIntoView({ behavior:'smooth', block:'center' });
+        await soothe.start();
+        if (state !== mine || !el.isConnected) return;
+      }
+      after.textContent = pickd.text; after.hidden = false;
+      feeding = false;
+      state.fed[s.id] = pickd.id;
+      setTimeout(() => next(el), 2600);
+    };
+    return el;
+  },
+  judge(s){
+    const a = state.answers[s.id];
+    const el = block(`<h2>${esc(pick(s.q))}</h2>
+      <label for="note-${esc(s.id)}">想写一句为什么的话可以写，也可以不写</label>
+      <textarea id="note-${esc(s.id)}" rows="2" ${a ? 'disabled' : ''}>${esc(state.notes[s.id] || '')}</textarea>
+      <div class="opts">${S.judgeOptions.map(o => `<button class="opt" type="button" data-a="${esc(o)}" aria-pressed="${a === o}" ${a ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>`, 'judge');
+    el.addEventListener('click', e => {
+      const b = e.target.closest('.opt'); if (!b || a) return;
+      state.answers[s.id] = b.dataset.a;
+      state.notes[s.id] = el.querySelector('textarea').value.trim();
+      next(el);
+    });
+    return el;
+  },
+  montage(s){
+    const rows = [];
+    for (let n = s.from; n <= s.to; n++){
+      const w = wakes(n);
+      const times = w.length ? w.map(x => `${x.who} ${hm(x.t)}`).join(' · ') : '整晚没醒';
+      const day = state.cond.day === 'busy' && n % 3 === 0 ? '<em>白天：电视开着</em>' : '';
+      rows.push(`<div><b>第 ${n} 晚</b><span>${esc(times)}</span>${day}</div>`);
+    }
+    return block(`<div class="montage">${rows.join('')}</div>` + srcHTML(pick(s.srcBy) || s.src));
+  },
+  dots(s){
+    const H = 9, rows = [];
+    for (let n = s.from; n <= s.to; n++){
+      rows.push(`<div class="r" title="第 ${n} 晚">${wakes(n).map(x => `<i style="left:${(x.t / H * 100).toFixed(1)}%"></i>`).join('')}</div>`);
+    }
+    return block(`<div class="dots"><div class="lab"><span>第 ${s.from} 晚</span><span>↓</span></div>${rows.join('')}<div class="lab" style="margin:6px 0 0"><span>第 ${s.to} 晚</span><span></span></div><div class="ax"><span>0:00</span><span>3:00</span><span>6:00</span><span>9:00</span></div></div>` + srcHTML(pick(s.srcBy) || s.src));
+  },
+  gap(s){ return block(`<div class="gap">${esc(s.text)}</div>`); },
+  reveal(s){
+    const near = new Set(Object.keys(s.near).filter(match).flatMap(k => s.near[k]));
+    const all = Object.keys(s.vignettes);
+    const person = ids => {
+      const by = {};
+      ids.forEach(id => { const c = C[id]; if (c) (by[c.name] ??= []).push(c); });
+      return Object.values(by).map(cs => `<div class="p"><h3>${esc(cs[0].name)}，${esc(ageOf(cs[0].age))}</h3>`
+        + cs.map(c => `<p class="f">${esc(s.vignettes[c.id] || c.fact)}</p>`).join('')
+        + cs.map(c => `<p class="s">${esc(c.feeling)}</p>`).join('') + '</div>').join('');
+    };
+    const far = all.filter(id => !near.has(id));
+    return block(`<h2>${esc(s.title)}</h2><p class="note">${esc(s.intro)}</p>
+      <h4>和你选的处境最接近的</h4>${person([...near])}
+      <h4>其他处境下</h4>${person(far)}`, 'reveal');
+  },
+  review(s){
+    const judges = S.steps.filter(x => x.type === 'judge');
+    const label = (g, id) => S.conditions.find(x => x.id === g).options.find(o => o.id === id)?.label || '';
+    const cur = { cond: S.conditions.map(g => label(g.id, state.cond[g.id])).join('；'), a: judges.map(j => state.answers[j.id] || '—') };
+    const el = block(`<h2>${esc(s.title)}</h2>
+      <p class="note">${esc(cur.cond)}</p>
+      <div class="rv">${judges.map(j => `<div><small>第 ${j.night} 晚</small><strong>${esc(state.answers[j.id] || '—')}</strong>${state.notes[j.id] ? `<q>${esc(state.notes[j.id])}</q>` : ''}</div>`).join('')}</div>
+      ${state.runs.map((r, i) => `<p class="past">上一次（${esc(r.cond)}）：${r.a.map(esc).join(' → ')}</p>`).join('')}
+      <div class="btns"><button class="go" type="button" id="again">换一组处境，再过一遍</button><button class="ghost" type="button" id="copy">复制我的回答</button></div>
+      <div id="copied" role="status"></div>
+      <p class="closing">${esc(s.closing)}</p>`, 'review');
+    el.querySelector('#again').onclick = () => {
+      state.runs.push(cur);
+      const keep = state; state = fresh(keep); setLamp(false); build();
+      story.querySelector('.cond')?.scrollIntoView({ behavior:'smooth', block:'start' });
+    };
+    el.querySelector('#copy').onclick = () => {
+      const text = [cur.cond, ...judges.map((j, i) => `第${j.night}晚：${cur.a[i]}${state.notes[j.id] ? '（' + state.notes[j.id] + '）' : ''}`), ...state.runs.map(r => `上一次（${r.cond}）：${r.a.join(' → ')}`)].join('\n');
+      const out = $('#copied');
+      navigator.clipboard.writeText(text).then(() => out.textContent = '已复制', () => out.textContent = text);
+    };
+    return el;
+  }
+};
+
+const designChip = `<details class="src"><summary>设计的</summary><p>这一句是为了游戏设计的，不来自采访。</p></details>`;
+function heardHTML(v){
+  if (v.kind === 'speech'){
+    const c = C[v.src];
+    return `<details class="src said"><summary>门外的人说了一句话（见画面）${c ? ' · 来自 ' + esc(c.name) : v.design ? ' · 设计的' : ''}</summary><p>「${esc(v.text)}」${v.note ? '<br>' + esc(v.note) : ''}${v.design ? '<br>这一句是为了游戏设计的，不来自采访。' : ''}</p></details>`;
+  }
+  return `<p class="line heardline">${esc(v.text)}</p>` + (v.design ? designChip : srcHTML([v.src]));
+}
+function block(html, cls){
+  const el = document.createElement('section');
+  el.className = 'step' + (cls ? ' ' + cls : '');
+  el.innerHTML = html;
+  return el;
+}
+const isGate = s => s.type === 'conditions' || s.type === 'judge' || s.type === 'feed';
+const open = s => s.type === 'conditions' ? !state.started : s.type === 'feed' ? !state.fed[s.id] : !state.answers[s.id];
+
+/* ---------- build: draw every step up to the first unanswered gate ---------- */
+function build(){
+  story.querySelectorAll('.step').forEach(n => n.remove());
+  let lastTime = '2:40', lastSky = 'night';
+  S.steps.forEach((s, i) => {
+    if (build.stop) return;
+    if (!shows(s)) return;
+    const el = R[s.type]?.(s, i);
+    if (!el) return;
+    lastTime = pick(s.timeBy) || s.time || lastTime;
+    lastSky = s.sky || lastSky;
+    el.dataset.time = lastTime; el.dataset.sky = lastSky;
+    el._scene = pick(s.scene) || null; el._voices = pick(s.voices)?.items || null; el._i = i;
+    story.append(el);
+    if (isGate(s) && open(s)) build.stop = true;
+  });
+  build.stop = false;
+  lampbtn.classList.toggle('show', state.lampShown);
+  watch();
+}
+
+function next(gate){
+  const idx = [...story.children].indexOf(gate);
+  build();
+  const after = story.children[idx + 1];
+  if (after) setTimeout(() => after.scrollIntoView({ behavior:'smooth', block:'center' }), 60);
+}
+
+/* ---------- the room follows whichever step is in the middle of the screen ---------- */
+let current = null;
+function sceneAt(el){
+  const out = Object.assign({}, pick(S.sceneBase) || {});
+  for (const n of story.querySelectorAll('.step')){ if (n._scene) Object.assign(out, n._scene); if (n === el) break; }
+  out.time = el.dataset.time;
+  return out;
+}
+const posebtn = $('#posebtn');
+let poseFrom = null;
+function applyScene(){
+  if (!room || !current || feeding || soothe.active()) return;
+  if (!state.started){ room.set({ time: current.dataset.time, baby:'crib', partner:'none', aunt:'none', door:'closed', pose:'lie' }); posebtn.classList.remove('show'); return; }
+  const sc = sceneAt(current), own = current._scene || {};
+  /* a step that sets a posture moves her; a "free" step keeps whatever she is doing */
+  if (own.pose && own.pose !== 'free') state.pose = own.pose;
+  if (own.poseDefault && poseFrom !== current) state.pose = own.poseDefault;
+  poseFrom = current;
+  const free = sc.pose === 'free';
+  sc.pose = free ? state.pose : sc.pose;
+  room.set(sc);
+  posebtn.classList.toggle('show', free);
+  posebtn.textContent = sc.pose === 'lie' ? '坐起来' : '躺下';
+}
+posebtn.onclick = () => { state.pose = state.pose === 'lie' ? 'sit' : 'lie'; applyScene(); };
+function watch(){ current = null; pickCurrent(); }
+function pickCurrent(){
+  const cover = innerWidth <= 820 ? $('.stage').offsetHeight : 0;   // 手机上画面盖住上半屏，从画面下沿开始算
+  const line = cover + (innerHeight - cover) * (cover ? .65 : .55); let el = null;
+  for (const n of story.querySelectorAll('.step')){ if (n.getBoundingClientRect().top <= line) el = n; else break; }
+  el = el || story.querySelector('.step');
+  if (!el || el === current) return;
+  current = el;
+  if (!room) return;
+  applyScene();
+  room.setVoices(current._voices, state.heard[current._i] || 0);
+}
+let ticking = false;
+$('#scroll').addEventListener('scroll', () => { if (!ticking){ ticking = true; requestAnimationFrame(() => { ticking = false; pickCurrent(); }); } }, { passive: true });
+
+/* speech bubbles over the door, and a sign at the edge when the door is out of view */
+function bubble(v, anchor = 'door'){
+  const b = document.createElement('div');
+  b.className = 'bub'; b.dataset.anchor = anchor;
+  const c = C[v.src];
+  b.innerHTML = esc(v.text) + (c ? `<small>来自 ${esc(c.name)}</small>` : v.design ? '<small>设计的对白，不来自采访</small>' : '');
+  bubbles.append(b);
+  [...bubbles.children].slice(0, -2).forEach(x => x.remove());
+  setTimeout(() => { b.style.opacity = 0; setTimeout(() => b.remove(), 900); }, 6000);
+}
+/* a click on the door: narration goes to the text, speech comes out of the door */
+function onDoor(v, n){
+  if (!current) return;
+  state.heard[current._i] = n;
+  const box = current.querySelector('.heard');
+  if (box){
+    const tmp = document.createElement('div'); tmp.innerHTML = heardHTML(v);
+    const first = tmp.firstElementChild;
+    box.append(...tmp.childNodes);
+    first?.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+  if (v.kind === 'speech') bubble(v);
+}
+if (room){
+  room.onVoice(onDoor);
+  room.onPerson((who, st) => {
+    const line = S.talk?.[who]?.[st];
+    if (line) bubble({ text: line, design: true }, who);
+  });
+  room.onLamp(on => setLamp(on));
+  room.onFrame(() => {
+    const d = room.doorScreen(), live = !!(current && current._voices) && room.voicesLeft();
+    const kids = [...bubbles.children];
+    const ys = {};
+    for (let i = kids.length - 1; i >= 0; i--){
+      const b = kids[i], a = b.dataset.anchor, p = a === 'door' ? d : room.screenOf(a);
+      const top = b.offsetHeight + 12, y = ys[a] ?? Math.max(top, Math.min(p.y - 10, $('#c3d').clientHeight - 20));
+      b.style.left = p.x + 'px'; b.style.top = y + 'px'; b.style.visibility = (a === 'door' ? p.on : p.front) ? 'visible' : 'hidden';
+      ys[a] = y - b.offsetHeight - 10;
+    }
+    edge.classList.toggle('show', live && !d.on);
+    edge.classList.toggle('left', d.side === 'left'); edge.classList.toggle('right', d.side === 'right');
+  });
+  edge.onclick = () => room.look('door');
+  window.__door = () => room.doorScreen(); window.__scr = n => room.screenOf(n); window.__room = () => room.state();
+  $('#c3d').addEventListener('pointerdown', () => $('#vhint').style.opacity = 0, { once: true });
+}
+
+function setLamp(on){
+  state.lamp = on;
+  room?.setLamp(on);
+  lampbtn.setAttribute('aria-pressed', on);
+  $('#lamplabel').textContent = on ? '关灯' : '开灯';
+  document.querySelectorAll('.lampt').forEach(b => { b.setAttribute('aria-pressed', on); b.textContent = on ? '关灯' : '开灯'; });
+  document.querySelectorAll('.t[data-off]').forEach(t => { t.style.opacity = 0; setTimeout(() => { t.textContent = on ? t.dataset.on : t.dataset.off; t.style.opacity = 1; }, 250); });
+}
+const toggleLamp = () => setLamp(!state.lamp);
+lampbtn.onclick = toggleLamp;
+$('#restart').onclick = () => {
+  feeding = false; state = fresh(); soothe.cancel(); poseFrom = null; current = null;
+  bubbles.innerHTML = '';
+  room?.reset(); setLamp(false);
+  build(); $('#scroll').scrollTo({ top: 0 }); pickCurrent();
+};
+
+/* ---------- boot: load the story layer and the data layer ---------- */
+async function start(saved){
+  try {
+    const [s, c] = await Promise.all(['story.json', 'cards.json'].map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); })));
+    S = s; c.forEach(x => C[x.id] = x);
+  } catch (err) {
+    $('#subtitle').textContent = '剧本或数据文件没能载入（' + err.message + '）。';
+    return;
+  }
+  state = saved && saved.cond ? Object.assign(fresh(), saved) : fresh();
+  $('#title').textContent = S.title;
+  $('#subtitle').textContent = S.subtitle;
+  room?.setLamp(state.lamp);
+  build();
+  window.claude?.hot?.snapshot?.(() => state);
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+
+/* ---------- PWA ---------- */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+if (isIOS && !window.navigator.standalone){
+  $('#install').hidden = false;
+  $('#install button').onclick = () => $('#install').hidden = true;
+}
+$('#scroll').focus({ preventScroll: true });
+}
+</script>
+</body>
+</html>

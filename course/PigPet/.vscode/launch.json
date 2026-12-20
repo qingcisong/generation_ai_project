@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:PigPet}",
+            "name": "Debug PigPet",
+            "target": "PigPet",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug PigPet"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:PigPet}",
+            "name": "Release PigPet",
+            "target": "PigPet",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release PigPet"
+        }
+    ]
+}

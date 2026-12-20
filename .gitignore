@@ -1,0 +1,11 @@
+config.py
+.env
+.dev.vars
+.venv/
+node_modules/
+.wrangler/
+.build/
+dist/
+__pycache__/
+.DS_Store
+*.zip

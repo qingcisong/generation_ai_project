@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>PigPet</string>
+    <key>CFBundleDisplayName</key>
+    <string>小猪桌宠</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.qingcisong.pigpet</string>
+    <key>CFBundleExecutable</key>
+    <string>PigPet</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>Qingci Song（宋青瓷）· Generation AI 项目 · 黄老师</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>小猪要在桌面上找到你的新截图，并按内容帮它改名。</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>如果你的截图存在“文稿”里，小猪要在那里找到新截图并帮它改名。</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>如果你的截图存在“下载”里，小猪要在那里找到新截图并帮它改名。</string>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
+</dict>
+</plist>
