@@ -13,7 +13,7 @@
 | 序号 | 文档链接 |
 | :--- | :--- |
 | **01** | [**Concept（设计概念与出发点）**](./01-concept.md) |
-| **02** | User study |
+| **02** | [**User Study（用户研究）**](./02-userstudy.md) |
 | **03** | [**Research Gap（核心痛点与研究空白）**](./03-research-gap.md) |
 | **04** | [**Related Work（相关方案与论文评述）**](./04-related-work.md) |
 | **05** | [**Development Log（开发与迭代日志文件夹）**](./development-log/) |
