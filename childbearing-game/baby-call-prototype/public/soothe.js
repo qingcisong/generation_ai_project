@@ -1,9 +1,10 @@
 /* soothe.js：摇手机哄宝宝，单独一个模块。想调手感，只改下面 FEEL 里的数字。 */
 window.createSoothe = function (room, ui) {
 const FEEL = {
-  min: .5,        // 比这还轻，算没在摇（米/秒²）
+  min: .15,       // 比这还轻，算没在晃（米/秒²）。12/23 从 0.5 调低：轻轻晃常被算成没在晃
   hard: 11,       // 比这还猛，算太用力：宝宝会哭得更厉害
-  calm: 14,       // 一直轻轻摇，大约多少秒安静下来
+  calm: 10,       // 一直轻轻晃，大约多少秒安静下来（12/23 从 14 调到 10）
+  grace: .8,      // 晃到一半有一下很轻，0.8 秒内还算在晃（12/23 新加）
   stopRise: .025, // 停下不摇，每秒哭声回升多少
   hardRise: .12,  // 太用力，每秒哭声增加多少
   giveUp: 75,     // 最久多少秒，宝宝自己也会停，不会卡住
@@ -62,13 +63,13 @@ const sound = (() => {
 })();
 /* ---------- 一次哄睡 ---------- */
 let run = null;
-function start(){
+function start(from = 1){
   stop(false);
   return new Promise(res => {
     const t0 = performance.now();
-    run = { res, level: 1, t0, last: t0, hardT: 0, patT: 0 };
+    run = { res, level: from, t0, last: t0, hardT: 0, patT: 0, goodT: 0 };
     energy = 0;
-    ui.show(); ui.patable(false); room?.look('baby'); room?.cry(1, 0); sound.set(1); sound.start();
+    ui.show(); ui.patable(false); room?.look('baby'); room?.cry(from, 0); sound.set(from); sound.start();
     requestAnimationFrame(tick);
   });
 }
@@ -77,7 +78,9 @@ function tick(now){
   const dt = Math.min(.1, Math.max(0, (now - run.last) / 1000)); run.last = now;
   const live = now - lastMotion < 1500, patting = now - run.patT < 900;
   if (!live) energy = 0;
-  const hard = energy > FEEL.hard, good = energy > FEEL.min && !hard;
+  const hard = energy > FEEL.hard;
+  if (live && energy > FEEL.min && !hard) run.goodT = now;
+  const good = !hard && live && now - run.goodT < FEEL.grace * 1000;
   run.hardT = hard ? now : run.hardT;
   if (hard) run.level += FEEL.hardRise * dt;
   else if (good) run.level -= dt / FEEL.calm;
@@ -85,7 +88,7 @@ function tick(now){
   run.level = Math.min(1, run.level);
   if (now - run.t0 > FEEL.giveUp * 1000) run.level -= dt / 4;
   ui.patable(!live && now - run.t0 > 1500);
-  ui.say(run.hardT && now - run.hardT < 1800 ? '太用力了，轻一点' : !live ? '孩子在哭，轻轻拍拍' : run.level < .35 && (good || patting) ? '快睡着了，再摇一会儿' : good ? '就这样，慢慢摇' : '抱稳手机，像抱着孩子那样轻轻摇');
+  ui.say(run.hardT && now - run.hardT < 1800 ? '太用力了，轻一点' : !live ? '孩子在哭，轻轻拍拍' : run.level < .35 && (good || patting) ? '快睡着了，再晃一会儿' : good ? '就这样，慢慢晃' : '抱稳手机，像抱着孩子那样轻轻晃');
   if (run.level <= 0) return stop(true);
   room?.cry(run.level, good ? Math.min(1, energy / 3) : patting ? .35 : 0);
   sound.set(run.level);

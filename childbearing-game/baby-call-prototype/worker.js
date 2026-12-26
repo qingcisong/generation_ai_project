@@ -28,8 +28,9 @@ export default {
     if (url.pathname === '/api/call' && req.method === 'POST'){
       const sub = await req.json().catch(() => null);
       if (!sub || !validSub(sub, env)) return json({ error: 'bad subscription' }, 400);
-      await caller.schedule({ endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth, site: url.origin });
-      return json({ ok: true, delay: DELAY / 1000 });
+      const delay = Math.min(600, Math.max(5, Number(sub.delay) || DELAY / 1000)) * 1000;   // 12/23：游戏里随机等多久，由前端决定
+      await caller.schedule({ endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth, site: url.origin }, delay);
+      return json({ ok: true, delay: delay / 1000 });
     }
     return json({ error: 'not found' }, 404);
   }
@@ -48,9 +49,9 @@ export class Caller extends DurableObject {
   async publicKey(){ return (await this.vapid()).pub; }
 
   /* 同一部手机再点一次，会重新计时，不会打两通 */
-  async schedule(job){
+  async schedule(job, delay = DELAY){
     const id = b64(await crypto.subtle.digest('SHA-256', enc.encode(job.endpoint)));
-    await this.ctx.storage.put('job:' + id, { ...job, due: Date.now() + DELAY });
+    await this.ctx.storage.put('job:' + id, { ...job, due: Date.now() + delay });
     await this.arm();
   }
   async arm(){

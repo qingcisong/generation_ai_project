@@ -8,31 +8,36 @@ const load = f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.b
 const files = { ring: load('ringtone.mp3').catch(() => 'ringtone.mp3'), cry: load('cry.mp3').catch(() => 'cry.mp3') };
 files.cry.then(u => { cry.src = u; });
 
-/* ---------- 预约 ---------- */
+/* ---------- 预约（12/23：不再是测试按钮，由游戏在每次喂奶前安排） ---------- */
 const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 let key = fetch('api/key').then(r => r.ok ? r.json() : null).then(j => j?.key || null).catch(() => null);
 const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-$('#schedule').onclick = async () => {
-  if (iOS && !navigator.standalone) return say('请先把它添加到主屏幕，再从主屏幕上的图标打开。');
-  if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) return say('这台设备收不到网页通知。iPhone 需要 iOS 16.4 或更新。');
-  const btn = $('#schedule'); btn.disabled = true;
-  ring.src = SILENT; ring.play().catch(() => {});       // 趁这次点击，让铃声之后可以自动响
+let sub = null;
+/* 在玩家点「开始第一晚」的那一下调用：顺便要通知权限，让铃声之后能自己响 */
+async function permit(){
+  ring.src = SILENT; ring.play().catch(() => {});
+  if (iOS && !navigator.standalone) return;            // 不在主屏幕 app 里：只能在 app 内来电
+  if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) return;
   try {
-    const perm = await Notification.requestPermission();
-    if (perm !== 'granted') return say('没有通知权限。请到 设置 → 通知，找到这个 app 打开通知。');
-    say('正在安排……');
+    if (await Notification.requestPermission() !== 'granted') return;
     const k = await key || (await (key = fetch('api/key').then(r => r.json()).then(j => j.key)));
     const reg = await navigator.serviceWorker.ready;
-    let sub = await reg.pushManager.getSubscription();
-    const same = sub && sub.options.applicationServerKey && String(new Uint8Array(sub.options.applicationServerKey)) === String(bytes(k));
-    if (sub && !same){ await sub.unsubscribe(); sub = null; }
-    sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(k) });
-    const r = await fetch('api/call', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(sub) });
-    if (!r.ok) throw new Error('服务器返回 ' + r.status);
-    say('安排好了。现在可以退出或锁屏，大约 30 秒后会收到来电通知。');
-  } catch (e){ say('没有安排成功：' + e.message); }
-  finally { btn.disabled = false; }
-};
+    let s = await reg.pushManager.getSubscription();
+    const same = s && s.options.applicationServerKey && String(new Uint8Array(s.options.applicationServerKey)) === String(bytes(k));
+    if (s && !same){ await s.unsubscribe(); s = null; }
+    sub = s || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(k) });
+  } catch {}
+}
+/* 安排一通来电：玩家留在 app 里就直接响；锁屏或离开了，就靠推送通知 */
+let job = null;
+function arm(sec, onAnswer){
+  clearTimeout(job?.t);
+  job = { due: Date.now() + sec * 1000, onAnswer };
+  job.t = setTimeout(() => { if (!document.hidden) incoming(); }, sec * 1000);
+  if (sub) fetch('api/call', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...sub.toJSON(), delay: sec }) }).catch(() => {});
+}
+function cancelJob(){ clearTimeout(job?.t); job = null; }
+window.babyCall = { permit, arm, cancel: cancelJob };
 
 /* ---------- 来电 ---------- */
 let state = 'idle', timer = 0, t0 = 0;
@@ -54,10 +59,18 @@ $('#answer').onclick = () => {
   state = 'talking'; ring.pause(); ui.className = 'talking'; $('#soundhint').hidden = true;
   cry.currentTime = 0; cry.play().catch(() => {});
   t0 = Date.now(); tick(); timer = setInterval(tick, 250);
+  if (job){                                            // 游戏里的来电：接起来听两秒哭声，就回到房间
+    const j = job; job = null;
+    setTimeout(() => { end(); j.onAnswer?.(); }, 2200);
+  }
 };
 const tick = () => { const s = Math.floor((Date.now() - t0) / 1000); $('#callline').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 function end(){ if (state === 'idle') return; state = 'idle'; clearInterval(timer); ring.pause(); cry.pause(); ui.hidden = true; }
-$('#decline').onclick = end; $('#hangup').onclick = end;
+$('#decline').onclick = () => {                      // 拒绝：孩子还在哭，过一会儿再打来
+  const j = job; end();
+  if (j){ job = j; j.due = Date.now() + 20000; clearTimeout(j.t); j.t = setTimeout(() => { if (!document.hidden) incoming(); }, 20000); }
+};
+$('#hangup').onclick = end;
 
 /* ---------- 点了通知以后进来 ---------- */
 async function check(){
@@ -66,5 +79,5 @@ async function check(){
 }
 if (new URLSearchParams(location.search).has('call')){ history.replaceState(null, '', './'); caches.open('call-flag').then(c => c.delete('tapped')).catch(() => {}); incoming(); } else check();
 navigator.serviceWorker?.addEventListener('message', e => { if (e.data === 'call') check(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; check(); if (job && Date.now() >= job.due) incoming(); });
 })();

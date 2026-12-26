@@ -73,7 +73,7 @@ button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px so
 .install button{width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:22px}
 </style>
 
-<div class="topbtns"><button class="restart" id="trysoothe" type="button">试试哄宝宝</button><button class="restart" id="restart" type="button">重新开始</button></div>
+<div class="topbtns"><button class="restart" id="trysoothe" type="button" hidden>试试哄宝宝</button><button class="restart" id="restart" type="button">重新开始</button></div>
 <div class="install" id="install" hidden><span>请用 Safari 打开，点击底部分享 -&gt; 添加到主屏幕</span><button type="button" aria-label="关掉提示">×</button></div>
 <div id="scroll" tabindex="-1">
 <div class="wrap">
@@ -240,7 +240,7 @@ const R = {
     el.innerHTML = '<h2>她的处境，由你来定</h2>' + S.conditions.map(g => `
       <div class="grp"><p>${esc(g.q)}……</p><div class="opts">${g.options.map(o =>
         `<button class="opt" type="button" id="c-${esc(g.id)}-${esc(o.id)}" data-g="${esc(g.id)}" data-o="${esc(o.id)}" aria-pressed="${state.cond[g.id] === o.id}" ${state.started ? 'disabled' : ''}>${esc(o.label)}</button>`).join('')}</div></div>`).join('')
-      + (state.started ? '' : `<button class="go" id="start" type="button" ${S.conditions.every(g => state.cond[g.id]) ? '' : 'disabled'}>开始第一晚</button>${window.DeviceMotionEvent?.requestPermission && matchMedia('(pointer:coarse)').matches ? '<p class="note small" style="margin-top:12px">手机会问能不能使用「动作与方向」，请点允许，等下要摇手机哄孩子。</p>' : ''}`);
+      + (state.started ? '' : `<button class="go" id="start" type="button" ${S.conditions.every(g => state.cond[g.id]) ? '' : 'disabled'}>开始第一晚</button>${window.DeviceMotionEvent?.requestPermission && matchMedia('(pointer:coarse)').matches ? '<p class="note small" style="margin-top:12px">手机会问能不能使用「动作与方向」，请点允许，等下要抱着手机轻轻晃，哄孩子睡。</p>' : ''}`);
     el.addEventListener('click', e => {
       const b = e.target.closest('.opt');
       if (b && !state.started){ state.cond[b.dataset.g] = b.dataset.o; build(); return; }
@@ -289,12 +289,11 @@ const R = {
       const list = S.baby, pickd = list[Math.floor(rng(500 + s.id.length * 31 + (s.id.charCodeAt(1) || 0))() * list.length)];
       btn.textContent = '喂完了';
       room?.react(pickd.id);
-      if (pickd.before){              // 孩子还在哭：先让玩家哄，哄好了再往下
-        after.textContent = pickd.before; after.hidden = false;
-        after.scrollIntoView({ behavior:'smooth', block:'center' });
-        await soothe.start();
-        if (state !== mine || !el.isConnected) return;
-      }
+      // 12/23：喂完以后都要抱着轻轻晃，哄睡了再往下（不再是单独的「试试哄宝宝」按钮）
+      after.textContent = pickd.before || '喂完了。抱着孩子轻轻晃，哄她睡。'; after.hidden = false;
+      after.scrollIntoView({ behavior:'smooth', block:'center' });
+      await soothe.start(pickd.before ? 1 : .55);
+      if (state !== mine || !el.isConnected) return;
       after.textContent = pickd.text; after.hidden = false;
       feeding = false;
       state.fed[s.id] = pickd.id;

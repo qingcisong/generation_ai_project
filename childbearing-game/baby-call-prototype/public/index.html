@@ -73,7 +73,7 @@ button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px so
 .install button{width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:22px}
 </style>
 
-<div class="topbtns"><button class="restart" id="trysoothe" type="button">试试哄宝宝</button><button class="restart" id="restart" type="button">重新开始</button></div>
+<div class="topbtns"><button class="restart" id="trysoothe" type="button" hidden>试试哄宝宝</button><button class="restart" id="restart" type="button">重新开始</button></div>
 <div class="install" id="install" hidden><span>请用 Safari 打开，点击底部分享 -&gt; 添加到主屏幕</span><button type="button" aria-label="关掉提示">×</button></div>
 <style>
 #call{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;padding:calc(64px + var(--st)) 24px calc(56px + var(--sb));background:linear-gradient(#3a3350,#1b1726 70%);color:#fff;text-align:center;-webkit-user-select:none;user-select:none}
@@ -135,7 +135,7 @@ details.src p{margin:4px 0 0;padding:10px 12px;border-left:2px solid var(--line)
     <div class="hero">
       <h1 id="title">凌晨 2:40</h1>
       <p id="subtitle">正在载入……</p>
-      <div class="callbox"><button class="go" id="schedule" type="button">30 秒后模拟来电</button><p class="note small" id="callstatus" role="status"></p></div>
+      <div class="callbox" hidden><button class="go" id="schedule" type="button">30 秒后模拟来电</button><p class="note small" id="callstatus" role="status"></p></div>
     </div>
   </main>
 </div>
@@ -268,11 +268,11 @@ const R = {
     el.innerHTML = '<h2>她的处境，由你来定</h2>' + S.conditions.map(g => `
       <div class="grp"><p>${esc(g.q)}……</p><div class="opts">${g.options.map(o =>
         `<button class="opt" type="button" id="c-${esc(g.id)}-${esc(o.id)}" data-g="${esc(g.id)}" data-o="${esc(o.id)}" aria-pressed="${state.cond[g.id] === o.id}" ${state.started ? 'disabled' : ''}>${esc(o.label)}</button>`).join('')}</div></div>`).join('')
-      + (state.started ? '' : `<button class="go" id="start" type="button" ${S.conditions.every(g => state.cond[g.id]) ? '' : 'disabled'}>开始第一晚</button>${window.DeviceMotionEvent?.requestPermission && matchMedia('(pointer:coarse)').matches ? '<p class="note small" style="margin-top:12px">手机会问能不能使用「动作与方向」，请点允许，等下要摇手机哄孩子。</p>' : ''}`);
+      + (state.started ? '' : `<button class="go" id="start" type="button" ${S.conditions.every(g => state.cond[g.id]) ? '' : 'disabled'}>开始第一晚</button>${window.DeviceMotionEvent?.requestPermission && matchMedia('(pointer:coarse)').matches ? '<p class="note small" style="margin-top:12px">手机会问能不能使用「动作与方向」，请点允许，等下要抱着手机轻轻晃，哄孩子睡。</p>' : ''}`);
     el.addEventListener('click', e => {
       const b = e.target.closest('.opt');
       if (b && !state.started){ state.cond[b.dataset.g] = b.dataset.o; build(); return; }
-      if (e.target.id === 'start'){ soothe.ask(); state.started = true; next(el); }
+      if (e.target.id === 'start'){ soothe.ask(); window.babyCall?.permit(); state.started = true; next(el); }
     });
     return el;
   },
@@ -300,10 +300,26 @@ const R = {
   feed(s){
     const done = state.fed[s.id];
     const r = done ? S.baby.find(x => x.id === done) : null;
-    const el = block(`<p class="line">${esc(pick(s.text))}</p>
+    // 12/23：每次喂奶前，先让她「躺下」，过 1–3 分钟（随机）孩子打电话来把她叫醒，接了才往下
+    state.woke = state.woke || {}; state.wait = state.wait || {};
+    const awake = done || state.woke[s.id];
+    const el = block(`<p class="line wait" ${awake ? 'hidden' : ''}>她终于躺下了。<br>你也可以锁屏，或者去做别的事。孩子醒了会打电话给你。</p>
+      <div class="woken" ${awake ? '' : 'hidden'}><p class="line">${esc(pick(s.text))}</p>
       <div class="btns"><button class="go" type="button" id="feed-${esc(s.id)}" ${done ? 'disabled' : ''}>${esc(s.button)}</button></div>
       <p class="line after" ${r ? '' : 'hidden'}>${r ? esc(r.text) : ''}</p>
-      ${srcHTML(pick(s.srcBy) || s.src)}<details class="src"><summary>宝宝的反应：随机</summary><p>喂完以后宝宝的反应是随机抽的，不来自某一位受访者。</p></details>`, 'feed');
+      ${srcHTML(pick(s.srcBy) || s.src)}<details class="src"><summary>宝宝的反应：随机</summary><p>喂完以后宝宝的反应是随机抽的，不来自某一位受访者。</p></details></div>`, 'feed');
+    if (!awake && !state.wait[s.id]){
+      state.wait[s.id] = true;
+      const mine = state, wake = () => {
+        if (state !== mine) return;
+        state.woke[s.id] = true;
+        const box = document.getElementById('feed-' + s.id)?.closest('.feed');
+        if (!box) return;
+        box.querySelector('.wait').hidden = true; box.querySelector('.woken').hidden = false;
+        box.scrollIntoView({ behavior:'smooth', block:'center' });
+      };
+      if (window.babyCall) window.babyCall.arm(60 + Math.floor(Math.random() * 121), wake); else setTimeout(wake, 3000);
+    }
     const btn = el.querySelector('button'), after = el.querySelector('.after');
     btn.onclick = async () => {
       if (state.fed[s.id] || soothe.active() || feeding) return;
@@ -317,12 +333,11 @@ const R = {
       const list = S.baby, pickd = list[Math.floor(rng(500 + s.id.length * 31 + (s.id.charCodeAt(1) || 0))() * list.length)];
       btn.textContent = '喂完了';
       room?.react(pickd.id);
-      if (pickd.before){              // 孩子还在哭：先让玩家哄，哄好了再往下
-        after.textContent = pickd.before; after.hidden = false;
-        after.scrollIntoView({ behavior:'smooth', block:'center' });
-        await soothe.start();
-        if (state !== mine || !el.isConnected) return;
-      }
+      // 12/23：喂完以后都要抱着轻轻晃，哄睡了再往下（不再是单独的「试试哄宝宝」按钮）
+      after.textContent = pickd.before || '喂完了。抱着孩子轻轻晃，哄她睡。'; after.hidden = false;
+      after.scrollIntoView({ behavior:'smooth', block:'center' });
+      await soothe.start(pickd.before ? 1 : .55);
+      if (state !== mine || !el.isConnected) return;
       after.textContent = pickd.text; after.hidden = false;
       feeding = false;
       state.fed[s.id] = pickd.id;
@@ -546,7 +561,7 @@ function setLamp(on){
 const toggleLamp = () => setLamp(!state.lamp);
 lampbtn.onclick = toggleLamp;
 $('#restart').onclick = () => {
-  feeding = false; state = fresh(); soothe.cancel(); poseFrom = null; current = null;
+  feeding = false; state = fresh(); soothe.cancel(); window.babyCall?.cancel(); poseFrom = null; current = null;
   bubbles.innerHTML = '';
   room?.reset(); setLamp(false);
   build(); $('#scroll').scrollTo({ top: 0 }); pickCurrent();
