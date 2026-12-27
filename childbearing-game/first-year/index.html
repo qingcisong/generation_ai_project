@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第一年 · 引擎 v1</title>
+<meta name="claude:search" content="一个可以点着走的游戏原型：竖屏画面加文字，玩家按幕经历怀孕、生产和宝宝第一个月里的一件件事，用按钮代替手机动作，做行动选择，并从真实妈妈说过的话里多选自己的感受，也可以写下自己的想法。画面是简单的扁平插画。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2eee8,#121016);--card:light-dark(#fffdf9,#1d1a22);--ink:light-dark(#1d1a20,#ece8f0);--mute:light-dark(#6b6470,#a59eab);--line:light-dark(#ddd6cd,#38333f);--acc:#c2410c;--soft:light-dark(#fff1e8,#3a2418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.choice.no{opacity:.55;cursor:default;text-decoration:none}
+.choice.no .t{text-decoration:line-through}
+.choice.no .why{font-size:13px;margin-top:4px;opacity:.9}
+.seed{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px}
+.seed input{width:120px;font-size:15px;padding:6px}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:430px;margin:0 auto;padding:12px 12px 60px}
+header h1{font-size:20px;margin:4px 0 2px}
+header p{color:var(--mute);font-size:13px;margin:0 0 8px}
+.nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.nav button{flex:none;font-size:13px;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:34px}
+.nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.phone{background:var(--card);border:2px solid var(--line);border-radius:30px;overflow:hidden;min-height:640px}
+.art{position:relative;aspect-ratio:4/4.4;background:#1c1a2a}
+.art svg{display:block;width:100%;height:100%}
+.cap{position:absolute;left:14px;top:12px;color:#fff;text-shadow:0 1px 3px #0008;font-size:13px}
+.cap b{display:block;font-size:20px}
+.body{padding:14px 16px 18px}
+.step{font-size:12px;color:var(--mute)}
+.text{margin:6px 0 10px;font-size:17px}
+.act{display:block;width:100%;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:14px;padding:12px;font-size:16px;margin:8px 0;min-height:48px}
+.act.do{border-color:var(--acc);color:var(--acc)}
+.act.do::before{content:"［动作］ ";font-size:13px}
+.act:disabled{opacity:.35}
+.choice{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:15px;min-height:44px}
+.choice.on{border-color:var(--acc);background:var(--soft)}
+.choice:disabled{opacity:.6}
+.choice.on:disabled{opacity:1}
+.feel{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.feel h3,.body h3{font-size:15px;margin:0 0 4px}
+.hint{font-size:12px;color:var(--mute);margin:0 0 6px}
+.who{font-size:12px;color:var(--acc);margin-top:2px}
+textarea{width:100%;font:16px/1.5 inherit;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);min-height:64px}
+.note{font-size:12px;color:var(--mute);background:var(--soft);border-radius:10px;padding:8px 10px;margin:10px 0}
+.quote{border-left:3px solid var(--acc);padding:4px 10px;margin:8px 0}
+.mirror li{margin:6px 0}
+.src{font-size:12px;color:var(--mute)}
+/* 画面里的动画 */
+.wob{animation:wob 1.6s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes wob{0%,100%{transform:rotate(-2deg) translateX(-3px)}50%{transform:rotate(2deg) translateX(3px)}}
+.flick{animation:fl .5s ease-in-out infinite alternate;transform-origin:50% 100%;transform-box:fill-box}
+@keyframes fl{to{transform:scaleY(.8) scaleX(1.1)}}
+.cry{animation:cry .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes cry{to{transform:rotate(4deg)}}
+.beat{animation:beat 1s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+.rock{animation:rock 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0%}
+@keyframes rock{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.blink{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:.2}}
+.rise{animation:rise 2.5s ease-out infinite}@keyframes rise{0%{transform:translateY(10px);opacity:0}30%{opacity:1}100%{transform:translateY(-10px);opacity:.9}}
+.vol rect{animation:vol .6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes vol{to{transform:scaleY(.4)}}
+.glow{animation:glow 3s ease-in-out infinite alternate}@keyframes glow{to{opacity:.55}}
+</style>
+<div class="wrap">
+<header>
+<h1>第一年 · 引擎 v1</h1>
+<p>画面和 v2 一样，判断换成了独立的引擎：命运事件按访谈里的频率抽，选不了的选项划掉并写原因，前面的选择会影响后面发生什么。粗框按钮代替手机动作。<a href="test.html" style="color:inherit">看测试 case →</a></p><label style="font-size:13px;display:flex;gap:6px;align-items:center;min-height:44px"><input type="checkbox" id="dev"> 显示引擎的判断（给设计者看）</label><p style="display:none"></p>
+</header>
+<div class="nav" id="nav"></div>
+<div class="phone" id="phone"></div>
+</div>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+/* ---------- 画面：简单的扁平插画 ---------- */
+const C={skin:'#f2c9a8',hair:'#2b2230',top:'#d9785b',night:'#1c1a2a',wall:'#2c2840',day:'#efe2cf',dayWall:'#e7d6bf',bed:'#8aa1c7',sheet:'#dfe6f2',baby:'#f6efe6'};
+const svg=(bg,inner)=>`<svg viewBox="0 0 400 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="440" fill="${bg}"/>${inner}</svg>`;
+const bundle=(x,y,s=1,cls='')=>`<g class="${cls}" transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="34" ry="22" fill="${C.baby}"/><circle cx="-22" cy="-4" r="15" fill="${C.skin}"/><path d="M-28 -6 q3 -3 6 0 M-20 -6 q3 -3 6 0" stroke="#6b4a3a" stroke-width="1.6" fill="none"/></g>`;
+const mom=(x,y,{s=1,lying=false,hold=false,eyes='open',cls=''}={})=>lying
+ ?`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="0" r="22" fill="${C.skin}"/><path d="M-22 -4 a22 22 0 0 1 40 -12 q-20 -6 -40 12z" fill="${C.hair}"/>${eyes==='open'?'<circle cx="8" cy="-2" r="2.4" fill="#222"/><circle cx="-4" cy="-2" r="2.4" fill="#222"/>':'<path d="M2 -2 h8 M-8 -2 h6" stroke="#222" stroke-width="2"/>'}</g>`
+ :`<g class="${cls}" transform="translate(${x} ${y}) scale(${s})"><path d="M-46 120 q0 -78 46 -78 q46 0 46 78z" fill="${C.top}"/><circle cx="0" cy="0" r="30" fill="${C.skin}"/><path d="M-31 2 q-4 -40 31 -38 q35 -2 31 38 q-8 -24 -31 -26 q-23 2 -31 26z" fill="${C.hair}"/>${eyes==='open'?'<circle cx="-10" cy="4" r="3" fill="#222"/><circle cx="10" cy="4" r="3" fill="#222"/>':eyes==='smile'?'<path d="M-15 4 q5 4 10 0 M5 4 q5 4 10 0" stroke="#222" stroke-width="2.4" fill="none"/>':'<path d="M-15 5 h10 M5 5 h10" stroke="#222" stroke-width="2.4"/>'}${hold?'':''}</g>`;
+const bed=(x,y,w=300)=>`<rect x="${x}" y="${y}" width="${w}" height="70" rx="14" fill="${C.bed}"/><rect x="${x+10}" y="${y-18}" width="${w-20}" height="34" rx="12" fill="${C.sheet}"/><rect x="${x}" y="${y-60}" width="22" height="130" rx="8" fill="#6c7fa5"/>`;
+const win=(x,y,moon=false,day=false)=>`<rect x="${x}" y="${y}" width="110" height="120" rx="6" fill="${day?'#bfe0f5':'#0e1430'}" stroke="#4b4566" stroke-width="8"/><line x1="${x+55}" y1="${y}" x2="${x+55}" y2="${y+120}" stroke="#4b4566" stroke-width="5"/>${moon?`<circle cx="${x+78}" cy="${y+32}" r="16" fill="#f4efd2"/>`:''}`;
+const lamp=(x,y,on=true)=>`${on?`<circle class="glow" cx="${x}" cy="${y}" r="90" fill="#ffd58a" opacity=".22"/>`:''}<path d="M${x-18} ${y-8} h36 l-8 -26 h-20z" fill="${on?'#ffcf75':'#776d8a'}"/><rect x="${x-3}" y="${y-8}" width="6" height="40" fill="#594f6e"/><rect x="${x-26}" y="${y+30}" width="52" height="60" fill="#3d3752"/>`;
+const crib=(x,y)=>`<g stroke="#c8b9a2" stroke-width="5"><rect x="${x}" y="${y}" width="130" height="70" fill="none"/>${[1,2,3,4,5].map(i=>`<line x1="${x+i*22}" y1="${y}" x2="${x+i*22}" y2="${y+70}"/>`).join('')}<line x1="${x}" y1="${y+70}" x2="${x}" y2="${y+95}"/><line x1="${x+130}" y1="${y+70}" x2="${x+130}" y2="${y+95}"/></g>`;
+const bubble=(x,y,t,cls='rise')=>`<g class="${cls}"><rect x="${x}" y="${y}" width="${t.length*17+28}" height="40" rx="20" fill="#fff" opacity=".95"/><text x="${x+14}" y="${y+26}" font-size="17" fill="#333">${t}</text></g>`;
+const ART={
+ crib:()=>svg(C.day,`<rect width="400" height="300" fill="${C.dayWall}"/>${win(250,60,false,true)}${crib(70,250)}<rect y="345" width="400" height="95" fill="#d8c7ad"/>`),
+ nausea:d=>svg('#cfe3e3',`<g class="${d?'':'wob'}"><g fill="#bcd4d4">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*52}" y="0" width="48" height="300" />`).join('')}</g><rect y="300" width="400" height="140" fill="#a9c2c2"/><ellipse cx="270" cy="330" rx="60" ry="22" fill="#fff"/><rect x="230" y="250" width="80" height="80" rx="10" fill="#fff"/><rect x="60" y="230" width="34" height="70" rx="6" fill="#e8f4ff" opacity=".9"/>${mom(150,190)}</g>`),
+ shingles:()=>svg(C.dayWall,`${mom(200,150)}<path d="M150 270 q50 30 100 0 q-50 14 -100 0z" fill="none" stroke="#d6312f" stroke-width="7" stroke-linecap="round" class="blink"/><path d="M155 280 q45 22 90 0" fill="none" stroke="#d6312f" stroke-width="4" opacity=".6"/>`),
+ sleepless:()=>svg(C.night,`<rect width="400" height="440" fill="${C.wall}"/>${bed(40,300,330)}${mom(120,288,{lying:true,s:1.2})}<ellipse cx="220" cy="278" rx="62" ry="34" fill="${C.sheet}"/><text x="280" y="120" font-size="44" fill="#9c95c0" font-family="monospace">3:12</text>`),
+ candle:d=>svg('#e9eef2',`<rect width="400" height="250" fill="#dfe7ec"/><circle cx="200" cy="40" r="70" fill="#fff" opacity=".8"/><rect y="250" width="400" height="190" fill="#c9d5dd"/><path d="M60 440 q10 -120 120 -150 h60 q40 10 40 40 v110z" fill="#7fb3a8"/><rect x="230" y="250" width="26" height="70" rx="4" fill="#f5f0e6"/><path class="flick" d="M243 250 q-12 -18 0 -38 q12 20 0 38z" fill="#ffb347"/><text x="22" y="40" font-size="15" fill="#5b6b75">${d?'电子蜡烛':''}</text>`),
+ born:()=>svg('#fff8ee',`<circle cx="200" cy="220" r="170" fill="#fff" /><circle cx="200" cy="220" r="110" fill="#ffefd6" opacity=".8"/>${bundle(210,230,1.6,'cry')}`),
+ home:d=>svg(C.night,`<rect width="400" height="440" fill="#191726"/>${mom(200,130,{s:1.3,eyes:'smile'})}<g class="${d?'beat':''}">${bundle(205,275,1.5)}</g>${d?'<text x="200" y="420" text-anchor="middle" font-size="16" fill="#d9d4ef">咚、咚</text>':''}`),
+ scar:()=>svg('#dfe9ec',`<rect x="90" y="30" width="220" height="300" rx="110" fill="#bcd0d6" stroke="#9fb6be" stroke-width="10"/><ellipse cx="200" cy="230" rx="70" ry="60" fill="${C.skin}"/><path d="M160 262 q40 10 80 0" stroke="#b5584a" stroke-width="5" fill="none" stroke-linecap="round"/><rect y="340" width="400" height="100" fill="#c5d4d8"/>`),
+ pump:d=>svg(C.dayWall,`${bed(30,320,340)}${mom(170,170)}<rect x="250" y="250" width="40" height="70" rx="10" fill="#f3f3f3" stroke="#aaa" stroke-width="3"/><rect x="254" y="${d?280:300}" width="32" height="${d?36:16}" rx="4" fill="#f2b6b0"/><text x="300" y="250" font-size="15" fill="#8a6b5a" class="blink">嗡——</text>`),
+ bleed:()=>svg(C.day,`<rect width="400" height="290" fill="${C.dayWall}"/>${win(40,50,false,true)}${bed(80,320,300)}${mom(150,306,{lying:true,s:1.2,eyes:'closed'})}<ellipse cx="250" cy="296" rx="80" ry="34" fill="${C.sheet}"/>`),
+ call:d=>svg('#0d0c14',`<rect x="100" y="40" width="200" height="370" rx="30" fill="#24203a" stroke="#3b3556" stroke-width="6"/>${d?'<text x="200" y="230" text-anchor="middle" font-size="18" fill="#cfc8e8">已接通 00:03</text>':`<circle cx="200" cy="140" r="38" fill="${C.baby}"/><circle cx="200" cy="140" r="26" fill="${C.skin}"/><text x="200" y="215" text-anchor="middle" font-size="26" fill="#fff">Baby</text><text x="200" y="245" text-anchor="middle" font-size="15" fill="#aaa">来电</text><circle cx="150" cy="345" r="24" fill="#e0393e"/><circle class="blink" cx="250" cy="345" r="24" fill="#2fb457"/>`}`),
+ lamp:()=>svg(C.night,`<rect width="400" height="440" fill="${C.wall}"/>${lamp(330,250)}${bed(20,330,280)}${crib(60,250)}${bundle(125,300,.9,'cry')}`),
+ rock:d=>svg(C.night,`<rect width="400" height="440" fill="${C.wall}"/>${lamp(340,250)}<g class="rock">${mom(190,150,{s:1.2,eyes:d?'smile':'open'})}${bundle(195,280,1.3,d?'':'cry')}</g>`),
+ ceiling:()=>svg('#141221',`<rect width="400" height="440" fill="#171527"/><rect x="0" y="0" width="400" height="110" fill="#1d1a30"/>${mom(200,280,{lying:true,s:3})}`),
+ moon:()=>svg('#0b0d1e',`<rect width="400" height="440" fill="#15142a"/>${win(260,40,true)}<path d="M260 160 L370 160 L300 440 L120 440z" fill="#e8e6ff" opacity=".12"/>${mom(170,200,{s:1.1})}${bundle(175,320,1.2)}`),
+ auntie:()=>svg(C.night,`<rect width="400" height="440" fill="${C.wall}"/><rect x="290" y="80" width="90" height="240" fill="#3a3550"/><rect x="300" y="90" width="70" height="230" fill="#e8c88a" opacity=".5"/>${mom(150,170,{s:1})}${bundle(155,290,1.1)}<g transform="translate(270 190)"><path d="M-40 110 q0 -70 40 -70 q40 0 40 70z" fill="#8a7a6a"/><circle r="26" fill="${C.skin}"/><path d="M-26 0 q0 -30 26 -30 q26 0 26 30 q-10 -16 -26 -16 q-16 0 -26 16z" fill="#888"/></g>`),
+ tv:d=>svg('#e8d9c3',`<rect width="400" height="300" fill="#e2cfb3"/><rect x="30" y="70" width="170" height="110" rx="8" fill="#222"/><rect x="38" y="78" width="154" height="94" fill="#59b3e8" class="glow"/><g class="vol" fill="#c2410c">${[0,1,2,3,4,5].map(i=>`<rect x="${40+i*14}" y="${190-i*6}" width="10" height="${10+i*6}"/>`).join('')}</g><rect x="290" y="60" width="90" height="240" fill="#a5805a"/>${d?'<rect x="290" y="60" width="90" height="240" fill="#7a5b3e"/><rect x="290" y="60" width="6" height="240" fill="#ffd27a" class="glow"/>':''}<rect y="300" width="400" height="140" fill="#c9b08c"/><circle cx="110" cy="330" r="16" fill="${C.skin}" class="cry"/><circle cx="160" cy="340" r="14" fill="${C.skin}" class="cry"/>${mom(250,200,{s:.9})}${bundle(254,300,.9)}`),
+ smile:()=>svg('#e8d9c3',`<rect width="400" height="300" fill="#e2cfb3"/><rect y="300" width="400" height="140" fill="#c9b08c"/>${[60,130,320].map(x=>`<circle cx="${x}" cy="200" r="24" fill="${C.skin}"/><path d="M${x-36} 300 q0 -70 36 -70 q36 0 36 70z" fill="#9a8a7a"/>`).join('')}${mom(220,190,{s:1,eyes:'smile'})}${bubble(150,40,'哈哈哈','')}`),
+ soup:d=>svg('#efe0c8',`<rect y="260" width="400" height="180" fill="#b98a5e"/><ellipse cx="200" cy="300" rx="80" ry="22" fill="#f7f0e4"/><ellipse cx="200" cy="296" rx="62" ry="14" fill="#e5b56b"/>${mom(200,140,{s:.9})}${d?'':bubble(40,40,'多吃点')+bubble(170,90,'你还要喂孩子')+bubble(60,150,'要有营养')}`),
+ grandma:()=>svg(C.day,`<rect width="400" height="300" fill="${C.dayWall}"/><rect y="300" width="400" height="140" fill="#d8c7ad"/>${mom(130,170,{s:.95})}${bundle(134,280,.95)}<g transform="translate(290 170) scale(.95)"><path d="M-46 120 q0 -78 46 -78 q46 0 46 78z" fill="#7c8f6a"/><circle r="30" fill="${C.skin}"/><path d="M-30 0 q0 -36 30 -36 q30 0 30 36 q-12 -18 -30 -18 q-18 0 -30 18z" fill="#bbb"/></g><path d="M190 120 l20 -14 M190 140 l24 0 M190 160 l20 14" stroke="#c2410c" stroke-width="4"/>`)
+};
+
+
+/* ---------- 界面：只负责显示，判断都问引擎 ---------- */
+const G=Engine.create(window.GAME_DATA);
+const SCENES=G.data.scenes, CONDS=G.data.conds;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const freshUI=()=>({cond:null,seedIn:'',scene:0,ev:0,taps:0,done:{},picked:{},revealed:{},own:{},dev:false});
+let ui=freshUI();
+const save=()=>{try{localStorage.setItem('firstyear-engine-v1',JSON.stringify({ui,eng:G.state}))}catch(e){}};
+
+function nav(){$('#nav').innerHTML=SCENES.map((s,i)=>`<button data-nav="${i}" class="${i===ui.scene?'on':''}">${esc(s.when)}</button>`).join('')}
+function devScene(si){
+ if(!ui.dev||!G.state.cond)return '';
+ const rep=G.sceneReport(si);
+ if(!rep.length)return '';
+ return `<div class="note"><b>引擎</b>（种子 ${G.state.seed}）<br>`+rep.map(x=>`${x.on?'✓':'✗'} ${esc(x.e.id)} · ${esc(x.e.kind)}${x.e.freq?`（${x.e.freq.n}/${G.data.total}：${esc(x.e.freq.who.join('、'))}）`:''}${x.on?'':' — '+esc(x.why)}`).join('<br>')+`</div>`;
+}
+function devEvent(e){
+ if(!ui.dev)return '';
+ let s='';
+ const why=e.why||(e.choose&&e.choose.why);
+ if(why)s+=`<b>筛选理由</b>：${esc(why)}`;
+ const h=G.hiddenFeelings(e);
+ if(h.length)s+=`<br>这个处境下不出现：${h.map(f=>esc(f.w+'「'+f.q.slice(0,16)+'……」')).join('；')}`;
+ return s?`<div class="note">${s}</div>`:'';
+}
+function draw(){
+ nav();
+ const sc=SCENES[ui.scene];let art='',b='';
+ if(sc.start){
+  art=ART.crib();
+  b=`<div class="text">先定下她的处境。它决定哪些事可能发生、哪些选项能选；感受选项会按这个处境筛选，但不会因此排除处境不同的妈妈。</div>`+
+  CONDS.map(c=>`<button class="choice ${ui.cond===c.id?'on':''}" data-cond="${c.id}">${esc(c.label)}</button>`).join('')+
+  (ui.dev?`<div class="seed">种子（留空 = 随机）<input id="seed" inputmode="numeric" value="${esc(ui.seedIn)}"></div>`:'')+
+  `<button class="act" data-go ${ui.cond?'':'disabled'}>开始</button>`;
+ }else if(sc.end){
+  art=ART.home(true);
+  const mine=G.mirror();
+  b=`<h3>这一个月，你选过的感受</h3>`+(mine.length?`<ul class="mirror">${mine.map(m=>`<li><span class="src">${esc(m.scene)} · ${esc(m.w)}${m.part?'（节选）':''}</span><br>${esc(m.q)}</li>`).join('')}</ul>`:`<p class="src">还没有选过。</p>`)+
+  `<button class="act" data-restart>换一种处境，或者再走一遍</button>`;
+ }else{
+  const L=G.events(ui.scene);
+  if(!L.length){art=svg('#222','');b=`<div class="text">这一次，这一幕没有发生特别的事。</div>`+devScene(ui.scene)+`<button class="act" data-go>下一幕</button>`}
+  else{
+   if(ui.ev>=L.length)ui.ev=L.length-1;
+   const e=L[ui.ev],key=e.id,done=ui.done[key];
+   art=ART[e.art](done);
+   b=`<div class="step">第 ${ui.ev+1} / ${L.length} 件事</div><div class="text">${esc(e.text)}</div>`;
+   let ready=true;const FL=G.feelings(e);
+   if(e.act){if(!done){ready=false;b+=`<button class="act do" data-act="${key}" data-n="${e.n||1}">${esc(e.act)}${(e.n||1)>1?`（${ui.taps}/${e.n}）`:''}</button>`}else if(e.done)b+=`<div class="text"><b>${esc(e.done)}</b></div>`}
+   if(ready&&e.choose){const c=G.state.chosen[key];
+    b+=`<h3>［行动选择］${esc(e.choose.q)}</h3>`+G.options(e).map(o=>o.ok
+      ?`<button class="choice ${c===o.id?'on':''}" data-ch="${key}" data-o="${o.id}" ${c?'disabled':''}>${esc(o.t)}</button>`
+      :`<div class="choice no" aria-disabled="true"><div class="t">${esc(o.t)}</div><div class="why">${esc(o.no)}</div></div>`).join('');
+    if(!c)ready=false;else b+=`<div class="text"><b>${esc(G.options(e).find(o=>o.id===c).r)}</b></div>`}
+   if(ready&&FL.length){const rev=ui.revealed[key],pk=ui.picked[key]||[];
+    b+=`<div class="feel"><h3>你此刻的感受？</h3><p class="hint">可以多选，也可以只写自己的。${FL.length===1?'这件事只有一位妈妈经历过。':''}</p>`+
+    FL.map((f,i)=>`<button class="choice ${pk.includes(i)?'on':''}" data-f="${key}" data-i="${i}" ${rev?'disabled':''}>${esc(f.q)}${rev?`<div class="who">— ${esc(f.w)}${f.part?'（节选）':''}</div>`:''}</button>`).join('')+
+    `<textarea id="own-${key}" placeholder="写下你自己的感受（可以不写）" ${rev?'readonly':''}>${esc(ui.own[key]||'')}</textarea>`+(rev?'':`<button class="act" data-rev="${key}">确定，看看是谁说的</button>`)+`</div>`}
+   if(ready)b+=devEvent(e);
+   if(ready&&e.note&&ui.dev)b+=`<div class="note">${esc(e.note)}</div>`;
+   if(ui.ev===0)b+=devScene(ui.scene);
+   const go=ready&&(!FL.length||ui.revealed[key]);
+   b+=`<button class="act" data-go ${go?'':'disabled'}>${ui.ev<L.length-1?'下一件事':'下一幕'}</button>`;
+  }
+ }
+ $('#phone').innerHTML=`<div class="art">${art}<div class="cap">${esc(sc.when)}<b>${esc(sc.title)}</b></div></div><div class="body">${b}</div>`;
+ $('#dev').checked=ui.dev;
+ save();
+}
+function next(){
+ const sc=SCENES[ui.scene];
+ if(sc.start){const v=parseInt(ui.seedIn,10);G.start(ui.cond,isNaN(v)?null:v);ui.scene=1;ui.ev=0;ui.taps=0;draw();scrollTo(0,0);return}
+ const L=sc.events?G.events(ui.scene):[];ui.taps=0;
+ if(L.length&&ui.ev<L.length-1)ui.ev++;else{ui.scene=Math.min(SCENES.length-1,ui.scene+1);ui.ev=0}
+ draw();scrollTo(0,0);
+}
+document.addEventListener('input',e=>{const id=e.target.id;if(id==='seed')ui.seedIn=e.target.value;else if(id&&id.startsWith('own-'))ui.own[id.slice(4)]=e.target.value});
+document.addEventListener('change',e=>{if(e.target.id==='dev'){ui.dev=e.target.checked;draw()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.nav!==undefined){if(!G.state.cond&&+d.nav>0)return;ui.scene=+d.nav;ui.ev=0;ui.taps=0;draw();return}
+ if(d.cond){ui.cond=d.cond;draw();return}
+ if('go' in d){next();return}
+ if(d.act){ui.taps++;if(ui.taps>=+d.n){ui.done[d.act]=1;ui.taps=0;G.did(G.byId(d.act))}draw();return}
+ if(d.ch){G.choose(G.byId(d.ch),d.o);draw();return}
+ if(d.f){const a=ui.picked[d.f]||(ui.picked[d.f]=[]),i=+d.i,j=a.indexOf(i);j<0?a.push(i):a.splice(j,1);draw();return}
+ if(d.rev){ui.revealed[d.rev]=1;G.feel(G.byId(d.rev),ui.picked[d.rev]||[],ui.own[d.rev]);draw();return}
+ if('restart' in d){const dev=ui.dev;ui=freshUI();ui.dev=dev;draw()}
+});
+try{self.claude?.hot?.snapshot(()=>({ui,eng:G.state}))}catch(e){}
+const boot=d=>{if(d&&d.ui){ui=d.ui;G.load(d.eng)}draw()};
+try{self.claude?.hot?.ready?self.claude.hot.ready(boot):boot(self.claude?.hot?.data)}catch(e){draw()}
+}
+</script>
+</body>
+</html>

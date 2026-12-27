@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第一年 · 引擎 v1 · 测试 case</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f3ee;--fg:#222;--mut:#6b6b6b;--line:#ddd5c8;--card:#fff;--ok:#2f7d4f;--no:#a33}
+@media (prefers-color-scheme:dark){:root{--bg:#17161c;--fg:#eee;--mut:#a5a0b4;--line:#34303f;--card:#211f29;--ok:#7fd3a0;--no:#ff9a9a}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}p{margin:6px 0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.bar label{display:flex;gap:6px;align-items:center;min-height:44px}
+input,select,button{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-height:44px}
+button{cursor:pointer;font-weight:600}
+.case{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:14px 0;overflow:hidden}
+.case>summary{padding:12px 14px;cursor:pointer;font-weight:600;list-style:none}
+.case>summary::-webkit-details-marker{display:none}
+.case .in{padding:0 14px 14px}
+.sc{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.sc b{font-size:14px}
+.ev{margin:4px 0 4px 10px}
+.ok{color:var(--ok)}.no{color:var(--no)}
+.mut{color:var(--mut);font-size:13px}
+.opt{margin-left:26px;font-size:14px}
+.opt s{opacity:.7}
+.q{margin-left:26px;font-size:14px}
+.sum{font-size:13px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>引擎 v1 · 测试 case</h1>
+<p>用同一个引擎、不放画面，把一局从头跑到尾。每个 case 列出每一幕：发生了什么（✓），没发生的为什么（✗），选项里哪些被划掉、原因是什么，以及这个处境下显示的感受原话。</p>
+<p class="mut">同一个种子 = 同样的抽签结果，所以换处境时，差别只来自处境本身和玩家的选择。<a href="index.html" style="color:inherit">← 回到游戏</a></p>
+
+<div class="bar">
+ <label>种子 <input id="seeds" value="1, 2, 3" style="width:140px"></label>
+ <label><input type="checkbox" id="quotes" checked> 显示感受原话</label>
+ <button id="run">跑一遍</button>
+</div>
+
+<h2 style="font-size:17px">频率检查</h2>
+<p class="mut">跑 10,000 个随机种子，看每件命运事件实际出现的比例是否接近 人数 ÷ 6。</p>
+<div id="freq"></div>
+
+<h2 style="font-size:17px">case</h2>
+<div id="cases"></div>
+</div>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script>
+const D=window.GAME_DATA;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kindName={story:'剧情',fate:'命运',care:'照护',choice:'选择'};
+
+// 自动玩一局：遇到选择事件时用 pick 决定选哪个
+function play(cond,seed,pick){
+ const G=Engine.create(D);G.start(cond,seed);
+ const out=[];
+ D.scenes.forEach((sc,si)=>{
+  if(!sc.events)return;
+  const rows=[];
+  (sc.events).forEach(e=>{
+   const s=G.status(e);
+   const row={e,on:s.on,why:s.why,opts:[],feel:[],chosen:null};
+   if(s.on){
+    if(e.choose){row.opts=G.options(e);const o=pick(row.opts);G.choose(e,o.id);row.chosen=o}
+    if(e.act)G.did(e);
+    row.feel=G.feelings(e);
+    if(row.feel.length)G.feel(e,[0],'');
+   }
+   rows.push(row);
+  });
+  out.push({sc,rows});
+ });
+ return {G,out};
+}
+
+function caseHTML(cond,seed,label,res,showQ){
+ const c=D.conds.find(x=>x.id===cond).label;
+ const on=res.out.reduce((n,s)=>n+s.rows.filter(r=>r.on).length,0);
+ let h=`<details class="case"><summary>${esc(c)} · 种子 ${seed} · ${esc(label)} <span class="sum">（发生 ${on} 件事）</span></summary><div class="in">`;
+ res.out.forEach(({sc,rows})=>{
+  h+=`<div class="sc"><b>${esc(sc.when)} · ${esc(sc.title)}</b>`;
+  if(!rows.some(r=>r.on))h+=`<div class="ev mut">这一次，这一幕没有发生特别的事。</div>`;
+  rows.forEach(r=>{
+   const tag=`［${kindName[r.e.kind]}${r.e.freq?` ${r.e.freq.n}/${D.total}`:''}］`;
+   if(!r.on){h+=`<div class="ev no">✗ ${tag} ${esc(r.e.text)} <span class="mut">— ${esc(r.why)}</span></div>`;return}
+   h+=`<div class="ev ok">✓ ${tag} ${esc(r.e.text)}</div>`;
+   r.opts.forEach(o=>{h+=o.ok?`<div class="opt">${r.chosen&&r.chosen.id===o.id?'● ':'○ '}${esc(o.t)}</div>`:`<div class="opt no"><s>${esc(o.t)}</s> <span class="mut">— ${esc(o.no)}</span></div>`});
+   if(showQ)r.feel.forEach(f=>{h+=`<div class="q">「${esc(f.q)}」<span class="mut">— ${esc(f.w)}${f.part?'（节选）':''}</span></div>`});
+  });
+  h+=`</div>`;
+ });
+ return h+`</div></details>`;
+}
+
+function run(){
+ const seeds=document.getElementById('seeds').value.split(/[,，\s]+/).map(Number).filter(n=>!isNaN(n)&&n>=0);
+ const showQ=document.getElementById('quotes').checked;
+ let h='';
+ D.conds.forEach(c=>seeds.forEach(seed=>{
+  // 每个能选的喂奶选项各跑一个分支
+  const G=Engine.create(D);G.start(c.id,seed);
+  const feedOpts=G.options(G.byId('feed')).filter(o=>o.ok);
+  feedOpts.forEach(fo=>{
+   const res=play(c.id,seed,opts=>opts.find(o=>o.id===fo.id)||opts.find(o=>o.ok));
+   h+=caseHTML(c.id,seed,'喂奶选「'+fo.t+'」',res,showQ);
+  });
+ }));
+ document.getElementById('cases').innerHTML=h;
+}
+
+function freq(){
+ const N=10000,cnt={};const fates=[];
+ D.scenes.forEach(sc=>(sc.events||[]).forEach(e=>{if(e.kind==='fate'){fates.push(e);cnt[e.id]=0}}));
+ for(let s=0;s<N;s++){const G=Engine.create(D);G.start('help',s*7919+13);fates.forEach(e=>{if(G.state.roll[e.id].hit)cnt[e.id]++})}
+ let h='<table><tr><th>事件</th><th>谁经历过</th><th>应该</th><th>实际</th></tr>';
+ fates.forEach(e=>{h+=`<tr><td>${esc(e.text.slice(0,18))}…</td><td>${esc(e.freq.who.join('、'))}</td><td>${(e.freq.n/D.total*100).toFixed(0)}%</td><td>${(cnt[e.id]/N*100).toFixed(1)}%</td></tr>`});
+ document.getElementById('freq').innerHTML=h+'</table><p class="mut">「实际」是只看抽签的比例；有些事件还要处境对得上（比如电视只在有阿姨或和公婆住时）、或者前面没把这一顿交给别人，才会真正出现。</p>';
+}
+document.getElementById('run').onclick=run;
+freq();run();
+</script>
+</body>
+</html>
