@@ -68,7 +68,7 @@ function play(cond,seed,pick){
    const s=G.status(e);
    const row={e,on:s.on,why:s.why,opts:[],feel:[],chosen:null};
    if(s.on){
-    if(e.choose){row.opts=G.options(e);const o=pick(row.opts);G.choose(e,o.id);row.chosen=o}
+    if(e.choose){row.opts=G.options(e);const o=pick(row.opts,e);G.choose(e,o.id);row.chosen=o}
     if(e.act)G.did(e);
     row.feel=G.feelings(e);
     if(row.feel.length)G.feel(e,[0],'');
@@ -107,9 +107,16 @@ function run(){
   // 每个能选的喂奶选项各跑一个分支
   const G=Engine.create(D);G.start(c.id,seed);
   const feedOpts=G.options(G.byId('feed')).filter(o=>o.ok);
-  feedOpts.forEach(fo=>{
-   const res=play(c.id,seed,opts=>opts.find(o=>o.id===fo.id)||opts.find(o=>o.ok));
-   h+=caseHTML(c.id,seed,'喂奶选「'+fo.t+'」',res,showQ);
+  feedOpts.forEach((fo,k)=>{
+   // 喂奶的每个选项各跑一局；后面的选择轮流选，让每个选项都被测到
+   let turn=seed+k;
+   const res=play(c.id,seed,(opts,e)=>{
+    const ok=opts.filter(o=>o.ok);
+    if(e.id==='feed')return ok.find(o=>o.id===fo.id);
+    return ok[(turn++)%ok.length];
+   });
+   const picks=Object.keys(res.G.state.chosen).map(id=>{const o=res.G.options(res.G.byId(id)).find(o=>o.id===res.G.state.chosen[id]);return o.t}).join(' → ');
+   h+=caseHTML(c.id,seed,picks,res,showQ);
   });
  }));
  document.getElementById('cases').innerHTML=h;
